@@ -31,7 +31,6 @@
    main.js
    styles.css
    calendar.html
-   data.json（仅萱版）
    ```
 
 3. 打开 Obsidian → 设置 → 第三方插件。
@@ -39,7 +38,7 @@
 5. 启用 **咨询日程**。
 6. 点击左侧 ribbon 的日历图标，或执行命令“打开咨询日程”。
 
-## 安装（iPhone / iPad）
+## Installation（iPhone / iPad）
 
 1. 先在电脑上把对应版本的 `consultation-calendar` 文件夹放入 Vault：
 
@@ -70,7 +69,6 @@
 - 初筛后第 7 天和第 1 个月显示电话图标；点击打开“转介电话模板”，模板可多条保存和切换。
 - 数据保存在 Obsidian `localStorage`：
   - `dsh.consultation-schedule.v2`
-  - `dsh.consultation-schedule.seed.v4`（萱版导入标记）
   - `dsh.consultation-schedule.layout.v1`
 
 ## 咨询笔记
@@ -104,7 +102,6 @@ Obsidian 版在每条咨询日程下提供笔记按钮：
 ### 数据在哪里
 
 在 Obsidian 的浏览器存储中，不是 Vault 文件；换设备或重装前请先备份。  
-萱版首次打开会用 `seed.v4` 把当前 DSH 数据导入 Obsidian。
 
 ## 限制
 
