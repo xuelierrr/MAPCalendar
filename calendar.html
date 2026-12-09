@@ -274,6 +274,12 @@ window.__ModuleLoader__.load({
       'flash.settingsSaved': '设置已保存。',
       'flash.cleared': '全部日程已清空，个案档案已保留。',
       'settings.title': '设置',
+      'settings.categories': '设置分类',
+      'settings.tabSchedule': '目标与结算',
+      'settings.tabNotes': '笔记',
+      'settings.tabTemplates': '转介模板',
+      'settings.tabPersonalize': '个性化',
+      'settings.tabData': '数据',
       'settings.subtitle': '定义每周应做时长的标准范围。',
       'settings.targetTitle': '每周应做时长与时间范围',
       'settings.targetHint': '可添加多个时间范围，每个范围单独设置每周应做时长；结余会优先补前期缺口，缺口会滚存到后续范围。',
@@ -301,6 +307,15 @@ window.__ModuleLoader__.load({
       'settings.noteRemoveTag': '移除标签 {tag}',
       'settings.noteObsidianHint': '每个个案还可以在个案档案中设置专属标签；新建笔记时会与这里的选择合并。',
       'settings.dataTitle': '数据',
+      'settings.personalizeTitle': '个性化',
+      'settings.personalizeHint': '控制结案时的彩带和颜色效果。',
+      'settings.closureEffects': '正常结案撒花',
+      'settings.closureEffectNone': '关闭',
+      'settings.closureEffectConfetti': '仅撒花',
+      'settings.closureEffectBoth': '撒花 + 彩色',
+      'settings.closureEffectsHint': '正常结案时：关闭无特效；仅撒花只有彩带；撒花+彩色同时给该次结案日程加五彩标记。个案脱落始终无特效。',
+      'settings.export': '导出日程',
+      'settings.exportHint': '导出 JSON 数据文件，包含全部日程、个案、循环、设置和电话模板；DSH 与 Obsidian 使用同一数据结构。',
       'settings.clear': '清空全部日程',
       'settings.clearYes': '确认清空',
       'settings.clearNo': '取消',
@@ -407,6 +422,13 @@ window.__ModuleLoader__.load({
       'templates.newName': '模板 {count}',
       'templates.untitled': '未命名模板',
       'templates.saved': '转介电话模板已保存。',
+      'export.saved': '数据已保存到 {path}',
+      'export.canceled': '已取消导出。',
+      'export.downloaded': '数据文件已开始下载。',
+      'export.failed': '导出失败，请重试。',
+      'export.downloadFailed': '浏览器下载失败，请重试。',
+      'sync.applied': '已从同步文件更新日历数据。',
+      'sync.configureHint': 'Windows 版：请在菜单“同步 → 选择同步文件夹”中选择 Obsidian Vault 里的 MAPcalender 文件夹。',
       'event.noShow': '爽约',
       'event.cancelled': '取消',
       'day.skippedCount': '{count} 次未进行',
@@ -426,6 +448,7 @@ window.__ModuleLoader__.load({
       'form.syncSeriesTime': '以后每次也使用这个日期、时间和线上线下方式',
       'form.syncSeriesTimeHint': '勾选后，之后所有循环日程的星期、时间和线上线下方式都会同步更新；之前的日程保持不变。',
       'flash.seriesTimeUpdated': '循环日程的日期、时间和线上线下方式已更新。',
+      'flash.preferencesSaved': '个性化设置已更新。',
       'cases.rename': '修改个案名称',
       'cases.renamePlaceholder': '输入新的个案名称',
       'cases.renameSave': '保存',
@@ -434,7 +457,13 @@ window.__ModuleLoader__.load({
       'cases.renameEmpty': '个案名称不能为空。',
       'cases.closed': '已结案',
       'cases.closedShort': '已结案',
+      'cases.droppedShort': '已脱落',
       'cases.close': '结案',
+      'cases.closureType': '结案方式',
+      'cases.closureNormal': '正常结案',
+      'cases.closureDropout': '个案脱落',
+      'cases.dropoutConfirm': '个案脱落也会删除今天之后的全部日程、打断循环并保留历史；不会播放特效。确认脱落？',
+      'cases.dropoutConfirmYes': '确认脱落',
       'cases.reopen': '重新开启',
       'cases.closeConfirm': '结案后将删除今天之后的全部日程、打断循环，并保留历史记录。确认结案？',
       'cases.closeConfirmYes': '确认结案',
@@ -639,6 +668,12 @@ window.__ModuleLoader__.load({
       'flash.settingsSaved': 'Settings saved.',
       'flash.cleared': 'All sessions cleared. Case files are kept.',
       'settings.title': 'Settings',
+      'settings.categories': 'Settings categories',
+      'settings.tabSchedule': 'Targets & balance',
+      'settings.tabNotes': 'Notes',
+      'settings.tabTemplates': 'Referral templates',
+      'settings.tabPersonalize': 'Personalization',
+      'settings.tabData': 'Data',
       'settings.subtitle': 'Define the standard range for weekly internship hours.',
       'settings.targetTitle': 'Weekly hours and time ranges',
       'settings.targetHint': 'Add multiple time ranges, each with its own weekly target. Surplus offsets earlier shortfall first; shortfall carries into later ranges.',
@@ -666,7 +701,16 @@ window.__ModuleLoader__.load({
       'settings.noteRemoveTag': 'Remove tag {tag}',
       'settings.noteObsidianHint': 'Each case can add its own tags in the case file; new notes merge both sets.',
       'settings.dataTitle': 'Data',
+      'settings.personalizeTitle': 'Personalization',
+      'settings.personalizeHint': 'Control the confetti and color effects when closing a case.',
+      'settings.closureEffects': 'Normal-closure celebration',
+      'settings.closureEffectNone': 'Off',
+      'settings.closureEffectConfetti': 'Confetti only',
+      'settings.closureEffectBoth': 'Confetti + rainbow',
+      'settings.closureEffectsHint': 'For a normal closure: Off shows nothing; Confetti only plays confetti; Confetti + rainbow also colors that closure session. Case dropout never shows effects.',
       'settings.clear': 'Clear all sessions',
+      'settings.export': 'Export schedule',
+      'settings.exportHint': 'Exports a JSON data file with all events, cases, recurring plans, settings and call templates. DSH and Obsidian use the same schema.',
       'settings.clearYes': 'Clear everything',
       'settings.clearNo': 'Cancel',
       'settings.save': 'Save settings',
@@ -772,6 +816,13 @@ window.__ModuleLoader__.load({
       'templates.newName': 'Template {count}',
       'templates.untitled': 'Untitled template',
       'templates.saved': 'Referral call template saved.',
+      'export.saved': 'Data saved to {path}',
+      'export.canceled': 'Export canceled.',
+      'export.downloaded': 'The data file download has started.',
+      'export.failed': 'Export failed. Please try again.',
+      'export.downloadFailed': 'Browser download failed. Please try again.',
+      'sync.applied': 'Calendar data was updated from the sync file.',
+      'sync.configureHint': 'Windows: choose “Sync → Select sync folder” and pick the MAPcalender folder inside your Obsidian vault.',
       'event.noShow': 'No-show',
       'event.cancelled': 'Cancelled',
       'day.skippedCount': '{count} not held',
@@ -791,6 +842,7 @@ window.__ModuleLoader__.load({
       'form.syncSeriesTime': 'Use this date, time and mode for every later occurrence too',
       'form.syncSeriesTimeHint': 'When checked, every later recurring session moves to this weekday and uses this time and mode; earlier sessions stay unchanged.',
       'flash.seriesTimeUpdated': 'The weekday, time and mode were updated for the recurring sessions.',
+      'flash.preferencesSaved': 'Personalization settings updated.',
       'cases.rename': 'Rename case',
       'cases.renamePlaceholder': 'Enter a new case name',
       'cases.renameSave': 'Save',
@@ -799,7 +851,13 @@ window.__ModuleLoader__.load({
       'cases.renameEmpty': 'The case name cannot be empty.',
       'cases.closed': 'Closed',
       'cases.closedShort': 'Closed',
+      'cases.droppedShort': 'Dropped',
       'cases.close': 'Close case',
+      'cases.closureType': 'Closure type',
+      'cases.closureNormal': 'Normal closure',
+      'cases.closureDropout': 'Case dropout',
+      'cases.dropoutConfirm': 'A case dropout also removes future events, stops the recurring plan and keeps history; no effects will play. Confirm dropout?',
+      'cases.dropoutConfirmYes': 'Confirm dropout',
       'cases.reopen': 'Reopen',
       'cases.closeConfirm': 'Closing removes every future event, stops the recurring plan, and keeps the history. Close this case?',
       'cases.closeConfirmYes': 'Close case',
@@ -1555,6 +1613,13 @@ window.__ModuleLoader__.load({
         border-left-style: dashed;
         background: var(--dsw-alias-bg-layer-2);
       }
+      .cs-chip--closed {
+        border-left-color: #b7a6cf;
+        background: linear-gradient(115deg, #f2cfc9 0%, #f4e0c6 16%, #e8ecc5 33%, #cfe6d5 50%, #c6e2eb 67%, #d3d4ee 83%, #ead5e5 100%);
+        color: #2f3542;
+        box-shadow: inset 0 0 0 1px rgba(83, 73, 112, 0.08);
+      }
+      .cs-chip--closed .cs-chip__time { color: rgba(47, 53, 66, 0.68); }
       .cs-chip__time { flex: 0 0 auto; color: var(--dsw-alias-label-secondary); font-variant-numeric: tabular-nums; }
       .cs-chip__name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
       .cs-more { padding-left: 4px; color: var(--dsw-alias-label-secondary); font-size: 9px; }
@@ -1655,6 +1720,81 @@ window.__ModuleLoader__.load({
         border-left-color: var(--dsw-alias-label-secondary);
         background: var(--dsw-alias-bg-layer-2);
         opacity: 0.78;
+      }
+      .cs-event--closed {
+        border-left-color: #b7a6cf;
+        background: linear-gradient(135deg, rgba(242, 207, 201, 0.24), rgba(244, 224, 198, 0.2), rgba(232, 236, 197, 0.2), rgba(207, 230, 213, 0.2), rgba(198, 226, 235, 0.22), rgba(211, 212, 238, 0.22), rgba(234, 213, 229, 0.22));
+      }
+      .cs-event--closed .cs-event__name {
+        background: linear-gradient(100deg, #b05d5d, #a47a32, #5f8550, #3f7e8a, #5b68a6, #8a5f96);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+      }
+      .cs-event__close {
+        appearance: none;
+        padding: 1px 7px;
+        border: 1px solid color-mix(in srgb, var(--dsw-alias-state-error-primary) 55%, transparent);
+        border-radius: 999px;
+        background: color-mix(in srgb, var(--dsw-alias-state-error-primary) 8%, transparent);
+        color: var(--dsw-alias-state-error-primary);
+        font: inherit;
+        font-size: 10px;
+        line-height: 1.6;
+        white-space: nowrap;
+        cursor: pointer;
+      }
+      .cs-event__close:hover {
+        background: color-mix(in srgb, var(--dsw-alias-state-error-primary) 16%, transparent);
+      }
+      .cs-pill--closed {
+        color: #2f3542;
+        background: linear-gradient(100deg, #f2cfc9, #f4e0c6, #e8ecc5, #cfe6d5, #c6e2eb, #d3d4ee, #ead5e5);
+      }
+      .cs-pill--closedstatus {
+        color: var(--dsw-alias-label-secondary);
+        background: var(--dsw-alias-bg-layer-2);
+        border: 1px solid var(--dsw-alias-border-l1);
+      }
+      .cs-seg--settings { margin-bottom: 4px; }
+      .cs-seg--settings .cs-seg__btn { flex: 1 1 100px; justify-content: center; }
+      .cs-closeconfirm {
+        margin-top: 8px;
+        padding: 8px;
+        border: 1px solid color-mix(in srgb, var(--dsw-alias-state-error-primary) 32%, transparent);
+        border-radius: 8px;
+        background: color-mix(in srgb, var(--dsw-alias-state-error-primary) 6%, var(--dsw-alias-bg-layer-1));
+        color: var(--dsw-alias-label-primary);
+        font-size: 11px;
+        line-height: 1.55;
+      }
+      .cs-closeconfirm__actions {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        gap: 6px;
+        margin-top: 7px;
+      }
+      .cs-seg--closure { margin-bottom: 7px; }
+      .cs-seg--closure .cs-seg__btn { justify-content: center; flex: 1 1 120px; }
+      .cs-confetti {
+        position: fixed;
+        inset: 0;
+        z-index: 120;
+        overflow: hidden;
+        pointer-events: none;
+      }
+      .cs-confetti__piece {
+        position: absolute;
+        top: -18px;
+        border-radius: 2px;
+        animation-name: cs-confetti-fall;
+        animation-timing-function: cubic-bezier(0.18, 0.62, 0.4, 1);
+        animation-fill-mode: forwards;
+      }
+      @keyframes cs-confetti-fall {
+        0% { transform: translate3d(0, -10px, 0) rotate(0deg); opacity: 1; }
+        100% { transform: translate3d(var(--cs-confetti-drift, 40px), 108vh, 0) rotate(var(--cs-confetti-rotate, 540deg)); opacity: 0; }
       }
       .cs-event__main { flex: 1; min-width: 0; }
       .cs-event__time { color: var(--dsw-alias-label-secondary); font-size: 10px; font-variant-numeric: tabular-nums; }
@@ -1799,6 +1939,38 @@ window.__ModuleLoader__.load({
       }
 
       .cs-settings { width: 100%; max-width: 880px; display: flex; flex-direction: column; gap: 16px; }
+      .cs-settings__tabs {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px;
+        padding: 5px;
+        border: 1px solid var(--dsw-alias-border-l1);
+        border-radius: 12px;
+        background: var(--dsw-alias-bg-layer-1);
+      }
+      .cs-settings__tab {
+        appearance: none;
+        padding: 7px 12px;
+        border: 0;
+        border-radius: 8px;
+        background: transparent;
+        color: var(--dsw-alias-label-secondary);
+        font: inherit;
+        font-size: 12px;
+        font-weight: 550;
+        cursor: pointer;
+      }
+      .cs-settings__tab:hover { color: var(--dsw-alias-label-primary); background: var(--dsw-alias-bg-layer-2); }
+      .cs-settings__tab.is-active {
+        color: var(--dsw-alias-brand-primary);
+        background: color-mix(in srgb, var(--dsw-alias-brand-primary) 11%, var(--dsw-alias-bg-layer-1));
+      }
+      .cs-settings__section { display: none; }
+      .cs-settings--tab-schedule .cs-settings__section--schedule,
+      .cs-settings--tab-notes .cs-settings__section--notes,
+      .cs-settings--tab-templates .cs-settings__section--templates,
+      .cs-settings--tab-personalize .cs-settings__section--personalize,
+      .cs-settings--tab-data .cs-settings__section--data { display: block; }
       .cs-settings__head { display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; }
       .cs-settings__back {
         display: inline-flex;
@@ -2453,7 +2625,11 @@ window.__ModuleLoader__.load({
         color: var(--dsw-alias-state-warn-primary);
       }
       .cs-dialog__foot .cs-actions { display: flex; align-items: center; gap: 8px; }
+      .cs-dialog__closecase { margin-top: 8px; }
+      .cs-dialog__closebtn { align-self: flex-start; padding: 3px 10px; font-size: 11px; }
       .cs-dialog--template { max-width: 600px; }
+      .cs-dataactions { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px; }
+      .cs-dataactions .cs-confirm { flex: 1 1 260px; }
       .cs-templatepanel { display: flex; flex-direction: column; gap: 11px; }
       .cs-templatebar { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
       .cs-templatebar .cs-btn { height: 32px; padding: 0 10px; font-size: 11px; }
@@ -2642,6 +2818,16 @@ window.__ModuleLoader__.load({
         { size },
         h('path', { d: 'M4.5 6.5h15M9.5 6.5V4.8h5v1.7M7 6.5l.8 13h8.4l.8-13', stroke: 'currentColor', strokeWidth: 1.6, strokeLinecap: 'round', strokeLinejoin: 'round' }),
         h('path', { d: 'M10.2 10v6M13.8 10v6', stroke: 'currentColor', strokeWidth: 1.6, strokeLinecap: 'round' }),
+      );
+    }
+
+    function DownloadIcon({ size = 14 }) {
+      return h(
+        Icon,
+        { size },
+        h('path', { d: 'M12 4v10.5', stroke: 'currentColor', strokeWidth: 1.6, strokeLinecap: 'round' }),
+        h('path', { d: 'm7.8 10.5 4.2 4.2 4.2-4.2', stroke: 'currentColor', strokeWidth: 1.6, strokeLinecap: 'round', strokeLinejoin: 'round' }),
+        h('path', { d: 'M5 19.5h14', stroke: 'currentColor', strokeWidth: 1.6, strokeLinecap: 'round' }),
       );
     }
 
@@ -2844,12 +3030,25 @@ window.__ModuleLoader__.load({
       };
     }
 
+    function defaultPreferences() {
+      return { closureEffectMode: 'both' };
+    }
+
+    function normalizePreferences(raw) {
+      let mode = raw && raw.closureEffectMode;
+      if (mode !== 'none' && mode !== 'confetti' && mode !== 'both') {
+        mode = raw && raw.closureEffects === false ? 'none' : 'both';
+      }
+      return { closureEffectMode: mode };
+    }
+
     function createDefaultData() {
       return {
         version: 2,
         settings: defaultSettings(),
         noteSettings: defaultNoteSettings(),
         callTemplates: [],
+        preferences: defaultPreferences(),
         cases: [],
         series: [],
         events: [],
@@ -2959,6 +3158,20 @@ window.__ModuleLoader__.load({
             changed = true;
           }
         }
+        if (Object.prototype.hasOwnProperty.call(options, 'closedEventId')) {
+          const closedEventId = typeof options.closedEventId === 'string' ? options.closedEventId : '';
+          if (next.closedEventId !== closedEventId) {
+            next.closedEventId = closedEventId;
+            changed = true;
+          }
+        }
+        if (Object.prototype.hasOwnProperty.call(options, 'closureType')) {
+          const closureType = options.closureType === 'dropout' ? 'dropout' : options.closureType ? 'normal' : null;
+          if (next.closureType !== closureType) {
+            next.closureType = closureType;
+            changed = true;
+          }
+        }
         if (!changed) return { cases, record: existing };
         return {
           cases: cases.map((item) => (item.id === existing.id ? next : item)),
@@ -2974,6 +3187,8 @@ window.__ModuleLoader__.load({
         stage: stage || 'screening',
         closed: options.closed === true,
         closedAt: typeof options.closedAt === 'string' ? options.closedAt : null,
+        closedEventId: typeof options.closedEventId === 'string' ? options.closedEventId : '',
+        closureType: options.closureType === 'dropout' ? 'dropout' : options.closed ? 'normal' : null,
         noteTags: normalizeTagList(options.noteTags),
       };
       return { cases: cases.concat(record), record };
@@ -3066,6 +3281,7 @@ window.__ModuleLoader__.load({
       }
       data.noteSettings = normalizeNoteSettings(raw.noteSettings);
       data.callTemplates = normalizeCallTemplates(raw.callTemplates);
+      data.preferences = normalizePreferences(raw.preferences);
 
       if (Array.isArray(raw.cases)) {
         for (const item of raw.cases) {
@@ -3227,6 +3443,19 @@ window.__ModuleLoader__.load({
         };
         if (latest && latest > known) next.lastUsedAt = `${latest}T00:00:00.000Z`;
         return next;
+      });
+
+      data.cases = data.cases.map((item) => {
+        if (!item.closed) return item;
+        const normalized = item.closureType ? item : { ...item, closureType: 'normal' };
+        if (normalized.closedEventId) return normalized;
+        const candidates = data.events
+          .filter((event) => event.caseId === item.id && event.kind === 'consultation')
+          .sort((a, b) =>
+            a.date === b.date ? String(a.start).localeCompare(String(b.start)) : a.date.localeCompare(b.date),
+          );
+        const latest = candidates[candidates.length - 1];
+        return latest ? { ...normalized, closedEventId: latest.id } : normalized;
       });
 
       return data;
@@ -4343,11 +4572,58 @@ window.__ModuleLoader__.load({
       };
     }
 
+    function syncDeviceId() {
+      const key = 'dsh.consultation-schedule.syncDevice';
+      try {
+        let id = window.localStorage.getItem(key);
+        if (!id) {
+          id = `device-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+          window.localStorage.setItem(key, id);
+        }
+        return id;
+      } catch (_error) {
+        return 'device';
+      }
+    }
+
+    function buildSyncPayload(data, updatedAt) {
+      return {
+        format: 'consultation-schedule-sync',
+        schemaVersion: 2,
+        updatedAt: updatedAt || new Date().toISOString(),
+        deviceId: syncDeviceId(),
+        data,
+      };
+    }
+
+    function buildExportPayload(data, exportedAt) {
+      return {
+        format: 'consultation-schedule-data',
+        schemaVersion: 2,
+        storageKey: 'dsh.consultation-schedule.v2',
+        exportedAt: exportedAt || new Date().toISOString(),
+        data,
+      };
+    }
+
+    function downloadTextFile(filename, content, mime) {
+      const blob = new Blob([content], { type: mime || 'application/octet-stream' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = filename;
+      link.rel = 'noopener';
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
     function noteDisplayName(pathValue) {
       return String(pathValue || '')
         .split('/')
         .pop()
-        .replace(/\.md$/i, '');
+        .replace(/\.(md|txt)$/i, '');
     }
 
     function NoteActions({ event, data, noteBridge, noteSettings, privacy, t }) {
@@ -4498,7 +4774,46 @@ window.__ModuleLoader__.load({
       );
     }
 
-    function DayPanel({ dateKeyValue, events, advice, onAdd, onEdit, onDelete, privacy, data, noteBridge, noteSettings, t }) {
+    const CONFETTI_COLORS = ['#ff6b6b', '#ffd93d', '#6bcB77', '#4d96ff', '#c77dff', '#ff9f1c', '#2ec4b6', '#ff85a1'];
+
+    function Confetti() {
+      const pieces = React.useMemo(
+        () =>
+          Array.from({ length: 72 }, (_, index) => ({
+            left: Math.random() * 100,
+            delay: Math.random() * 0.6,
+            duration: 2.1 + Math.random() * 1.5,
+            drift: (Math.random() - 0.5) * 220,
+            rotate: Math.random() * 720,
+            width: 5 + Math.random() * 7,
+            height: 8 + Math.random() * 11,
+            color: CONFETTI_COLORS[index % CONFETTI_COLORS.length],
+          })),
+        [],
+      );
+      return h(
+        'div',
+        { className: 'cs-confetti', 'aria-hidden': 'true' },
+        pieces.map((piece, index) =>
+          h('span', {
+            key: index,
+            className: 'cs-confetti__piece',
+            style: {
+              left: `${piece.left}%`,
+              width: `${piece.width}px`,
+              height: `${piece.height}px`,
+              background: piece.color,
+              animationDelay: `${piece.delay}s`,
+              animationDuration: `${piece.duration}s`,
+              '--cs-confetti-drift': `${piece.drift}px`,
+              '--cs-confetti-rotate': `${piece.rotate}deg`,
+            },
+          }),
+        ),
+      );
+    }
+
+    function DayPanel({ dateKeyValue, events, advice, onAdd, onEdit, onDelete, closedColorEventIds, closedSessionMap, privacy, data, noteBridge, noteSettings, t }) {
       const [confirmId, setConfirmId] = React.useState(null);
       React.useEffect(() => {
         setConfirmId(null);
@@ -4530,6 +4845,8 @@ window.__ModuleLoader__.load({
                 const tone = eventTone(event);
                 const status = eventStatusLabel(event, t);
                 const skipped = isSkippedStatus(event.status);
+                const closedEvent = Boolean(closedColorEventIds && closedColorEventIds.has(event.id));
+                const closedSessionType = closedSessionMap && closedSessionMap.get(event.id);
                 return confirmId === event.id
                   ? h(
                       'div',
@@ -4561,7 +4878,7 @@ window.__ModuleLoader__.load({
                   : h(
                       'article',
                       {
-                        className: `cs-event cs-event--${tone}${skipped ? ' cs-event--skipped' : ''}`,
+                        className: `cs-event cs-event--${tone}${skipped ? ' cs-event--skipped' : ''}${closedEvent ? ' cs-event--closed' : ''}`,
                         key: event.id,
                       },
                       h(
@@ -4580,6 +4897,15 @@ window.__ModuleLoader__.load({
                             ? null
                             : h('span', { className: 'cs-pill' }, t('event.duration', { minutes: minutesOf(event.kind) })),
                           event.seriesId ? h('span', { className: 'cs-pill cs-pill--series' }, t('event.repeat')) : null,
+                          closedSessionType
+                            ? h(
+                                'span',
+                                { className: 'cs-pill cs-pill--closedstatus' },
+                                closedSessionType === 'dropout'
+                                  ? t('cases.droppedShort')
+                                  : t('cases.closedShort'),
+                              )
+                            : null,
                         ),
                         event.status === 'moved' && event.scheduledDate
                           ? h(
@@ -4648,7 +4974,7 @@ window.__ModuleLoader__.load({
       );
     }
 
-    function CalendarBoard({ selectedDate, selectedWeek, events, eventsByDate, todayKey, settings, onSelectDay, onSelectWeek, onOpenCallTemplate, privacy, calendarHeight, onCalendarHeight, dayPanelWidth, onDayPanelWidth, layoutRef, t }) {
+    function CalendarBoard({ selectedDate, selectedWeek, events, eventsByDate, closedColorEventIds, todayKey, settings, onSelectDay, onSelectWeek, onOpenCallTemplate, privacy, calendarHeight, onCalendarHeight, dayPanelWidth, onDayPanelWidth, layoutRef, t }) {
       const weeks = React.useMemo(() => buildCalendarWeeks(settings, todayKey, selectedDate), [settings, todayKey, selectedDate]);
       const weekSummaries = React.useMemo(() => {
         const map = new Map();
@@ -4807,7 +5133,7 @@ window.__ModuleLoader__.load({
               h(
                 'span',
                 {
-                  className: `cs-chip cs-chip--${eventTone(event)}${isSkippedStatus(event.status) ? ' cs-chip--skipped' : ''}`,
+                  className: `cs-chip cs-chip--${eventTone(event)}${isSkippedStatus(event.status) ? ' cs-chip--skipped' : ''}${closedColorEventIds && closedColorEventIds.has(event.id) ? ' cs-chip--closed' : ''}`,
                   key: event.id,
                 },
                 h('span', { className: 'cs-chip__time' }, event.start),
@@ -4923,6 +5249,7 @@ window.__ModuleLoader__.load({
       const [renameValue, setRenameValue] = React.useState('');
       const [renameError, setRenameError] = React.useState('');
       const [confirmClose, setConfirmClose] = React.useState(false);
+      const [closeType, setCloseType] = React.useState('normal');
       const [noteTagInput, setNoteTagInput] = React.useState('');
       const casesLayoutRef = React.useRef(null);
       const [tab, setTab] = React.useState(() =>
@@ -5279,7 +5606,10 @@ window.__ModuleLoader__.load({
                           {
                             type: 'button',
                             className: 'cs-btn cs-btn--danger',
-                            onClick: () => setConfirmClose(true),
+                            onClick: () => {
+                              setCloseType('normal');
+                              setConfirmClose(true);
+                            },
                           },
                           t('cases.close'),
                         ),
@@ -5317,7 +5647,35 @@ window.__ModuleLoader__.load({
                   ? h(
                       'div',
                       { className: 'cs-closebox' },
-                      h('div', { className: 'cs-closebox__text' }, t('cases.closeConfirm')),
+                      h(
+                        'div',
+                        { className: 'cs-seg cs-seg--closure', role: 'group', 'aria-label': t('cases.closureType') },
+                        h(
+                          'button',
+                          {
+                            type: 'button',
+                            className: 'cs-seg__btn',
+                            'aria-pressed': closeType === 'normal',
+                            onClick: () => setCloseType('normal'),
+                          },
+                          t('cases.closureNormal'),
+                        ),
+                        h(
+                          'button',
+                          {
+                            type: 'button',
+                            className: 'cs-seg__btn',
+                            'aria-pressed': closeType === 'dropout',
+                            onClick: () => setCloseType('dropout'),
+                          },
+                          t('cases.closureDropout'),
+                        ),
+                      ),
+                      h(
+                        'div',
+                        { className: 'cs-closebox__text' },
+                        closeType === 'dropout' ? t('cases.dropoutConfirm') : t('cases.closeConfirm'),
+                      ),
                       h(
                         'div',
                         { className: 'cs-actions' },
@@ -5328,10 +5686,12 @@ window.__ModuleLoader__.load({
                             className: 'cs-btn cs-btn--danger',
                             onClick: () => {
                               setConfirmClose(false);
-                              onSetCaseClosed(selected.id, true);
+                              onSetCaseClosed(selected.id, true, closeType);
                             },
                           },
-                          t('cases.closeConfirmYes'),
+                          closeType === 'dropout'
+                            ? t('cases.dropoutConfirmYes')
+                            : t('cases.closeConfirmYes'),
                         ),
                         h(
                           'button',
@@ -5704,7 +6064,7 @@ window.__ModuleLoader__.load({
       );
     }
 
-    function SettingsPage({ data, onBack, onSave, onClear, onSaveTemplates, t }) {
+    function SettingsPage({ data, onBack, onSave, onClear, onExport, onSaveTemplates, preferences, onSavePreferences, t }) {
       const [periods, setPeriods] = React.useState(() =>
         data.settings.periods.map((period) => ({
           ...period,
@@ -5714,6 +6074,7 @@ window.__ModuleLoader__.load({
       );
       const [error, setError] = React.useState('');
       const [confirmClear, setConfirmClear] = React.useState(false);
+      const [settingsTab, setSettingsTab] = React.useState('schedule');
       const [noteSettings, setNoteSettings] = React.useState(() => normalizeNoteSettings(data.noteSettings));
       const [customTagInput, setCustomTagInput] = React.useState('');
       const screening = data.events.filter((event) => event.kind === 'screening' && !isSkippedStatus(event.status)).length;
@@ -5827,7 +6188,7 @@ window.__ModuleLoader__.load({
 
       return h(
         'div',
-        { className: 'cs-settings' },
+        { className: `cs-settings cs-settings--tab-${settingsTab}` },
         h(
           'div',
           { className: 'cs-settings__head' },
@@ -5845,8 +6206,32 @@ window.__ModuleLoader__.load({
           ),
         ),
         h(
+          'div',
+          { className: 'cs-settings__tabs', role: 'tablist', 'aria-label': t('settings.categories') },
+          [
+            ['schedule', 'settings.tabSchedule'],
+            ['notes', 'settings.tabNotes'],
+            ['templates', 'settings.tabTemplates'],
+            ['personalize', 'settings.tabPersonalize'],
+            ['data', 'settings.tabData'],
+          ].map(([tabId, labelKey]) =>
+            h(
+              'button',
+              {
+                key: tabId,
+                type: 'button',
+                role: 'tab',
+                'aria-selected': settingsTab === tabId,
+                className: `cs-settings__tab${settingsTab === tabId ? ' is-active' : ''}`,
+                onClick: () => setSettingsTab(tabId),
+              },
+              t(labelKey),
+            ),
+          ),
+        ),
+        h(
           'section',
-          { className: 'cs-section' },
+          { className: 'cs-section cs-settings__section cs-settings__section--schedule' },
           h(
             'div',
             { className: 'cs-section__head' },
@@ -5962,7 +6347,7 @@ window.__ModuleLoader__.load({
         ),
         h(
           'section',
-          { className: 'cs-section' },
+          { className: 'cs-section cs-settings__section cs-settings__section--schedule' },
           h(
             'div',
             { className: 'cs-section__head' },
@@ -6019,7 +6404,7 @@ window.__ModuleLoader__.load({
         ),
         h(
           'section',
-          { className: 'cs-section' },
+          { className: 'cs-section cs-settings__section cs-settings__section--schedule' },
           h(
             'div',
             { className: 'cs-section__head' },
@@ -6053,7 +6438,7 @@ window.__ModuleLoader__.load({
         ),
         h(
           'section',
-          { className: 'cs-section' },
+          { className: 'cs-section cs-settings__section cs-settings__section--templates' },
           h(
             'div',
             { className: 'cs-section__head' },
@@ -6063,7 +6448,7 @@ window.__ModuleLoader__.load({
         ),
         h(
           'section',
-          { className: 'cs-section' },
+          { className: 'cs-section cs-settings__section cs-settings__section--notes' },
           h(
             'div',
             { className: 'cs-section__head' },
@@ -6166,41 +6551,84 @@ window.__ModuleLoader__.load({
         ),
         h(
           'section',
-          { className: 'cs-section' },
+          { className: 'cs-section cs-settings__section cs-settings__section--personalize' },
+          h(
+            'div',
+            { className: 'cs-section__head' },
+            h('div', null, h('h2', { className: 'cs-section__title' }, t('settings.personalizeTitle')), h('p', { className: 'cs-section__hint' }, t('settings.personalizeHint'))),
+          ),
+          h(
+            'div',
+            { className: 'cs-seg cs-seg--settings', role: 'group', 'aria-label': t('settings.closureEffects') },
+            [
+              ['none', 'settings.closureEffectNone'],
+              ['confetti', 'settings.closureEffectConfetti'],
+              ['both', 'settings.closureEffectBoth'],
+            ].map(([mode, labelKey]) =>
+              h(
+                'button',
+                {
+                  key: mode,
+                  type: 'button',
+                  className: 'cs-seg__btn',
+                  'aria-pressed': (preferences.closureEffectMode || 'both') === mode,
+                  onClick: () =>
+                    onSavePreferences({ ...preferences, closureEffectMode: mode }),
+                },
+                t(labelKey),
+              ),
+            ),
+          ),
+          h('p', { className: 'cs-section__hint' }, t('settings.closureEffectsHint')),
+        ),
+        h(
+          'section',
+          { className: 'cs-section cs-settings__section cs-settings__section--data' },
           h(
             'div',
             { className: 'cs-section__head' },
             h('div', null, h('h2', { className: 'cs-section__title' }, t('settings.dataTitle')), h('p', { className: 'cs-section__hint' }, t('settings.dataSummary', { count: data.events.filter((event) => !isSkippedStatus(event.status)).length, cases: data.cases.length, screening, online: onlineConsultation, offline: offlineConsultation }))),
           ),
-          confirmClear
-            ? h(
-                'div',
-                { className: 'cs-confirm' },
-                h('div', null, t('settings.clearConfirm')),
-                h(
+          h(
+            'div',
+            { className: 'cs-dataactions' },
+            h(
+              'button',
+              { type: 'button', className: 'cs-btn', onClick: onExport },
+              h(DownloadIcon),
+              t('settings.export'),
+            ),
+            confirmClear
+              ? h(
                   'div',
-                  { className: 'cs-confirm__actions' },
+                  { className: 'cs-confirm' },
+                  h('div', null, t('settings.clearConfirm')),
                   h(
-                    'button',
-                    {
-                      type: 'button',
-                      className: 'cs-btn cs-btn--danger',
-                      onClick: () => {
-                        setConfirmClear(false);
-                        onClear();
+                    'div',
+                    { className: 'cs-confirm__actions' },
+                    h(
+                      'button',
+                      {
+                        type: 'button',
+                        className: 'cs-btn cs-btn--danger',
+                        onClick: () => {
+                          setConfirmClear(false);
+                          onClear();
+                        },
                       },
-                    },
-                    t('settings.clearYes'),
+                      t('settings.clearYes'),
+                    ),
+                    h('button', { type: 'button', className: 'cs-btn', onClick: () => setConfirmClear(false) }, t('settings.clearNo')),
                   ),
-                  h('button', { type: 'button', className: 'cs-btn', onClick: () => setConfirmClear(false) }, t('settings.clearNo')),
+                )
+              : h(
+                  'button',
+                  { type: 'button', className: 'cs-btn cs-btn--danger', onClick: () => setConfirmClear(true) },
+                  h(TrashIcon),
+                  t('settings.clear'),
                 ),
-              )
-            : h(
-                'button',
-                { type: 'button', className: 'cs-btn cs-btn--danger', onClick: () => setConfirmClear(true) },
-                h(TrashIcon),
-                t('settings.clear'),
-              ),
+          ),
+          h('p', { className: 'cs-section__hint' }, t('settings.exportHint')),
         ),
         h(
           'div',
@@ -6211,7 +6639,7 @@ window.__ModuleLoader__.load({
       );
     }
 
-    function EntryDialog({ initial, cases, series, privacy, onSave, onClose, t }) {
+    function EntryDialog({ initial, cases, series, privacy, caseRecord, onSave, onClose, onCloseCase, t }) {
       const isEdit = Boolean(initial.id);
       const isSeries = Boolean(initial.seriesId);
       const [date, setDate] = React.useState(initial.date);
@@ -6236,6 +6664,8 @@ window.__ModuleLoader__.load({
       const [seriesRenameAsk, setSeriesRenameAsk] = React.useState(false);
       const [pendingCaseName, setPendingCaseName] = React.useState('');
       const [syncSeriesTime, setSyncSeriesTime] = React.useState(false);
+      const [closeCaseAsk, setCloseCaseAsk] = React.useState(false);
+      const [closeType, setCloseType] = React.useState('normal');
       const [error, setError] = React.useState('');
       const dialogRef = React.useRef(null);
       const caseRef = React.useRef(null);
@@ -6275,6 +6705,7 @@ window.__ModuleLoader__.load({
         };
       }, []);
 
+      const closedCase = Boolean(caseRecord && caseRecord.closed);
       const seriesInfo = isSeries ? series.find((item) => item.id === initial.seriesId) : undefined;
       const scheduledDate = isSeries ? initial.scheduledDate || seriesInfo?.startDate || date : '';
       const scheduledStart = isSeries ? initial.scheduledStart || seriesInfo?.startTime || start : '';
@@ -6871,6 +7302,90 @@ window.__ModuleLoader__.load({
                                     }),
                                   )
                                 : null,
+                          h(
+                            'div',
+                            { className: 'cs-dialog__closecase' },
+                            caseRecord
+                              ? closedCase
+                                ? h('span', { className: 'cs-pill' }, t('cases.closed'))
+                                : closeCaseAsk
+                                  ? h(
+                                      'div',
+                                      { className: 'cs-closeconfirm' },
+                                      h(
+                                        'div',
+                                        { className: 'cs-seg cs-seg--closure', role: 'group', 'aria-label': t('cases.closureType') },
+                                        h(
+                                          'button',
+                                          {
+                                            type: 'button',
+                                            className: 'cs-seg__btn',
+                                            'aria-pressed': closeType === 'normal',
+                                            onClick: () => setCloseType('normal'),
+                                          },
+                                          t('cases.closureNormal'),
+                                        ),
+                                        h(
+                                          'button',
+                                          {
+                                            type: 'button',
+                                            className: 'cs-seg__btn',
+                                            'aria-pressed': closeType === 'dropout',
+                                            onClick: () => setCloseType('dropout'),
+                                          },
+                                          t('cases.closureDropout'),
+                                        ),
+                                      ),
+                                      h(
+                                        'div',
+                                        null,
+                                        closeType === 'dropout'
+                                          ? t('cases.dropoutConfirm')
+                                          : t('cases.closeConfirm'),
+                                      ),
+                                      h(
+                                        'div',
+                                        { className: 'cs-closeconfirm__actions' },
+                                        h(
+                                          'button',
+                                          {
+                                            type: 'button',
+                                            className: 'cs-btn cs-btn--danger',
+                                            onClick: () => {
+                                              setCloseCaseAsk(false);
+                                              onCloseCase(caseRecord.id, initial.id, closeType);
+                                              onClose();
+                                            },
+                                          },
+                                          closeType === 'dropout'
+                                            ? t('cases.dropoutConfirmYes')
+                                            : t('cases.closeConfirmYes'),
+                                        ),
+                                        h(
+                                          'button',
+                                          {
+                                            type: 'button',
+                                            className: 'cs-btn',
+                                            onClick: () => setCloseCaseAsk(false),
+                                          },
+                                          t('cases.closeCancel'),
+                                        ),
+                                      ),
+                                    )
+                                  : h(
+                                      'button',
+                                      {
+                                        type: 'button',
+                                        className: 'cs-event__close cs-dialog__closebtn',
+                                        onClick: () => {
+                                          setCloseType('normal');
+                                          setCloseCaseAsk(true);
+                                        },
+                                      },
+                                      t('cases.close'),
+                                    )
+                              : null,
+                          ),
                         ),
                   )
                 : null,
@@ -6942,6 +7457,26 @@ window.__ModuleLoader__.load({
       const [templateContext, setTemplateContext] = React.useState('');
       const [privacy, setPrivacy] = React.useState(false);
       const [flash, setFlash] = React.useState(null);
+      const [confettiBurst, setConfettiBurst] = React.useState(0);
+      const confettiTimer = React.useRef(null);
+      const syncAvailable = Boolean(
+        props.noteBridge &&
+          typeof props.noteBridge.syncLoad === 'function' &&
+          typeof props.noteBridge.syncSave === 'function',
+      );
+      const [syncReady, setSyncReady] = React.useState(!syncAvailable);
+      const syncLastHash = React.useRef('');
+      const syncLocalAt = React.useRef(
+        (() => {
+          try {
+            return window.localStorage.getItem('dsh.consultation-schedule.syncAt') || '';
+          } catch (_error) {
+            return '';
+          }
+        })(),
+      );
+      const syncWriteTimer = React.useRef(null);
+      const syncHintShown = React.useRef(false);
       const [storageFailed, setStorageFailed] = React.useState(false);
       const [layoutWidths, setLayoutWidths] = React.useState(readLayoutWidths);
       const layoutRef = React.useRef(null);
@@ -6963,6 +7498,166 @@ window.__ModuleLoader__.load({
         const timer = setTimeout(() => setFlash(null), 3400);
         return () => clearTimeout(timer);
       }, [flash]);
+
+      React.useEffect(() => {
+        if (!syncAvailable) return;
+        let cancelled = false;
+        (async () => {
+          try {
+            const result = await props.noteBridge.syncLoad();
+            if (
+              result &&
+              result.configured === false &&
+              !syncHintShown.current
+            ) {
+              syncHintShown.current = true;
+              showFlash(t('sync.configureHint'));
+            }
+            if (result && result.exists && result.content) {
+              let remote = null;
+              try {
+                remote = JSON.parse(result.content);
+              } catch (_error) {
+                remote = null;
+              }
+              if (remote && remote.data) {
+                const remoteAt = typeof remote.updatedAt === 'string' ? remote.updatedAt : '';
+                const remoteData = normalizeStored(remote.data);
+                const localEmpty = data.events.length === 0 && data.cases.length === 0;
+                if (localEmpty || (remoteAt && (!syncLocalAt.current || remoteAt > syncLocalAt.current))) {
+                  syncLastHash.current = JSON.stringify(remoteData);
+                  syncLocalAt.current = remoteAt || new Date().toISOString();
+                  try {
+                    window.localStorage.setItem(
+                      'dsh.consultation-schedule.syncAt',
+                      syncLocalAt.current,
+                    );
+                  } catch (_error) {
+                    // ignore storage failures
+                  }
+                  setData(remoteData);
+                  if (!cancelled) showFlash(t('sync.applied'));
+                }
+              }
+            }
+          } catch (error) {
+            console.warn('consultation-calendar sync pull failed', error);
+          } finally {
+            if (!cancelled) setSyncReady(true);
+          }
+        })();
+        return () => {
+          cancelled = true;
+        };
+      }, [syncAvailable]);
+
+      React.useEffect(() => {
+        if (!syncAvailable || !syncReady) return;
+        const hash = JSON.stringify(data);
+        if (hash === syncLastHash.current) return;
+        const updatedAt = new Date().toISOString();
+        syncLocalAt.current = updatedAt;
+        try {
+          window.localStorage.setItem('dsh.consultation-schedule.syncAt', updatedAt);
+        } catch (_error) {
+          // ignore storage failures
+        }
+        if (syncWriteTimer.current) clearTimeout(syncWriteTimer.current);
+        syncWriteTimer.current = setTimeout(async () => {
+          if (syncLocalAt.current !== updatedAt) return;
+          try {
+            const content = JSON.stringify(buildSyncPayload(data, updatedAt));
+            const result = await props.noteBridge.syncSave({ content });
+            if (result && result.configured === false) {
+              if (!syncHintShown.current) {
+                syncHintShown.current = true;
+                showFlash(t('sync.configureHint'));
+              }
+              return;
+            }
+            if (JSON.stringify(data) === hash) syncLastHash.current = hash;
+          } catch (error) {
+            console.warn('consultation-calendar sync push failed', error);
+          }
+        }, 700);
+      }, [data, syncAvailable, syncReady]);
+
+      React.useEffect(() => {
+        if (!syncAvailable) return;
+        let cancelled = false;
+        const timer = setInterval(async () => {
+          try {
+            const result = await props.noteBridge.syncLoad();
+            if (!result || result.configured === false || !result.exists || !result.content) {
+              return;
+            }
+            let remote = null;
+            try {
+              remote = JSON.parse(result.content);
+            } catch (_error) {
+              remote = null;
+            }
+            if (!remote || !remote.data) return;
+            const remoteAt = typeof remote.updatedAt === 'string' ? remote.updatedAt : '';
+            if (!remoteAt || remoteAt <= (syncLocalAt.current || '')) return;
+            const remoteData = normalizeStored(remote.data);
+            const hash = JSON.stringify(remoteData);
+            syncLastHash.current = hash;
+            syncLocalAt.current = remoteAt;
+            try {
+              window.localStorage.setItem('dsh.consultation-schedule.syncAt', remoteAt);
+            } catch (_error) {
+              // ignore storage failures
+            }
+            if (!cancelled && hash !== JSON.stringify(data)) {
+              setData(remoteData);
+              showFlash(t('sync.applied'));
+            }
+          } catch (error) {
+            console.warn('consultation-calendar sync poll failed', error);
+          }
+        }, 7000);
+        return () => {
+          cancelled = true;
+          clearInterval(timer);
+        };
+      }, [syncAvailable, data]);
+
+      React.useEffect(
+        () => () => {
+          if (confettiTimer.current) clearTimeout(confettiTimer.current);
+          if (syncWriteTimer.current) clearTimeout(syncWriteTimer.current);
+        },
+        [],
+      );
+
+      const closureEffectMode =
+        (data.preferences && data.preferences.closureEffectMode) || 'both';
+      const closedSessionMap = React.useMemo(
+        () =>
+          new Map(
+            data.cases
+              .filter((item) => item.closed && item.closedEventId)
+              .map((item) => [item.closedEventId, item.closureType === 'dropout' ? 'dropout' : 'normal']),
+          ),
+        [data.cases],
+      );
+      const closedColorEventIds = React.useMemo(
+        () =>
+          new Set(
+            closureEffectMode === 'both'
+              ? data.cases
+                  .filter(
+                    (item) =>
+                      item.closed &&
+                      item.closedEventId &&
+                      item.closureType !== 'dropout',
+                  )
+                  .map((item) => item.closedEventId)
+              : [],
+          ),
+        [data.cases, closureEffectMode],
+      );
 
       const todayKey = dateKey(new Date());
       const eventsByDate = React.useMemo(() => {
@@ -7242,6 +7937,14 @@ window.__ModuleLoader__.load({
         showFlash(t('templates.saved'));
       }
 
+      function savePreferences(preferences) {
+        setData((previous) => ({
+          ...previous,
+          preferences: normalizePreferences(preferences),
+        }));
+        showFlash(t('flash.preferencesSaved'));
+      }
+
       function saveSettings(settings, noteSettings) {        setData((previous) => ({
           ...previous,
           settings,
@@ -7249,6 +7952,39 @@ window.__ModuleLoader__.load({
         }));
         setView('calendar');
         showFlash(t('flash.settingsSaved'));
+      }
+
+      async function exportData() {
+        const now = new Date();
+        const exportedAt = now.toISOString();
+        const payload = buildExportPayload(data, exportedAt);
+        const content = JSON.stringify(payload, null, 2);
+        const filename = `咨询日程-数据-${dateKey(now)}-${now
+          .toTimeString()
+          .slice(0, 5)
+          .replace(':', '')}.json`;
+        let bridgeError = null;
+        if (props.noteBridge && typeof props.noteBridge.saveFile === 'function') {
+          try {
+            const result = await props.noteBridge.saveFile({ filename, content });
+            if (result && result.canceled) {
+              showFlash(t('export.canceled'));
+              return;
+            }
+            showFlash(t('export.saved', { path: result.path || filename }));
+            return;
+          } catch (error) {
+            bridgeError = error;
+            console.warn('consultation-calendar export saveFile failed', error);
+          }
+        }
+        try {
+          downloadTextFile(filename, content, 'application/json;charset=utf-8');
+          showFlash(t('export.downloaded'));
+        } catch (error) {
+          console.error('consultation-calendar export download failed', error);
+          showFlash(bridgeError ? t('export.failed') : t('export.downloadFailed'));
+        }
       }
 
       function clearAll() {
@@ -7261,21 +7997,62 @@ window.__ModuleLoader__.load({
         showFlash(t('flash.cleared'));
       }
 
-      function setCaseClosed(caseId, closed) {
+      function setCaseClosed(caseId, closed, eventId, closureType) {
         const now = Date.now();
-        setData((previous) => ({
-          ...previous,
-          cases: previous.cases.map((item) =>
-            item.id === caseId
-              ? { ...item, closed: Boolean(closed), closedAt: closed ? new Date(now).toISOString() : null }
-              : item,
-          ),
-          events: closed
-            ? previous.events.filter((event) => event.caseId !== caseId || !eventStartsAfter(event, now))
-            : previous.events,
-          series: closed ? previous.series.filter((item) => item.caseId !== caseId) : previous.series,
-        }));
+        const type = closureType === 'dropout' ? 'dropout' : 'normal';
+        setData((previous) => {
+          const target = previous.cases.find((item) => item.id === caseId);
+          if (!target) return previous;
+          let closedEventId = '';
+          if (closed) {
+            closedEventId = String(eventId || '');
+            if (!closedEventId) {
+              const candidates = previous.events
+                .filter(
+                  (event) =>
+                    event.caseId === caseId &&
+                    event.kind === 'consultation' &&
+                    !eventStartsAfter(event, now),
+                )
+                .sort((a, b) =>
+                  a.date === b.date ? a.start.localeCompare(b.start) : a.date.localeCompare(b.date),
+                );
+              closedEventId = candidates[candidates.length - 1]?.id || '';
+            }
+          }
+          return {
+            ...previous,
+            cases: previous.cases.map((item) =>
+              item.id === caseId
+                ? {
+                    ...item,
+                    closed: Boolean(closed),
+                    closedAt: closed ? new Date(now).toISOString() : null,
+                    closedEventId,
+                    closureType: closed ? type : null,
+                  }
+                : item,
+            ),
+            events: closed
+              ? previous.events.filter((event) => event.caseId !== caseId || !eventStartsAfter(event, now))
+              : previous.events,
+            series: closed ? previous.series.filter((item) => item.caseId !== caseId) : previous.series,
+          };
+        });
         showFlash(t(closed ? 'cases.closedFlash' : 'cases.reopenedFlash'));
+      }
+
+      function celebrate() {
+        setConfettiBurst((value) => value + 1);
+        if (confettiTimer.current) clearTimeout(confettiTimer.current);
+        confettiTimer.current = setTimeout(() => setConfettiBurst(0), 3800);
+      }
+
+      function handleCaseClosed(caseId, closed, eventId, closureType) {
+        setCaseClosed(caseId, closed, eventId, closureType);
+        const effectMode =
+          (data.preferences && data.preferences.closureEffectMode) || 'both';
+        if (closed && closureType !== 'dropout' && effectMode !== 'none') celebrate();
       }
 
       function setCaseNoteTags(caseId, tags) {
@@ -7338,7 +8115,8 @@ window.__ModuleLoader__.load({
         onEditEvent: openEdit,
         onRenameCase: renameCase,
         onScreeningOutcome: setScreeningOutcome,
-        onSetCaseClosed: setCaseClosed,
+        onSetCaseClosed: (caseId, closed, closureType) =>
+          handleCaseClosed(caseId, closed, undefined, closureType),
         onCaseNoteTags: setCaseNoteTags,
         privacy,
         caseListWidth,
@@ -7351,7 +8129,10 @@ window.__ModuleLoader__.load({
         onBack: () => setView('calendar'),
         onSave: saveSettings,
         onClear: clearAll,
+        onExport: exportData,
         onSaveTemplates: saveCallTemplates,
+        preferences: data.preferences || { closureEffectMode: 'both' },
+        onSavePreferences: savePreferences,
         t,
       });
 
@@ -7408,6 +8189,7 @@ window.__ModuleLoader__.load({
             selectedWeek,
             events: data.events,
             eventsByDate,
+            closedColorEventIds,
             todayKey,
             settings: data.settings,
             onSelectDay: selectDay,
@@ -7444,6 +8226,8 @@ window.__ModuleLoader__.load({
             onAdd: () => openCreate(selectedDate),
             onEdit: openEdit,
             onDelete: deleteEvent,
+            closedColorEventIds,
+            closedSessionMap,
             privacy,
             t,
           }),
@@ -7461,14 +8245,20 @@ window.__ModuleLoader__.load({
           storageFailed ? h('div', { className: 'cs-alert', role: 'alert' }, h(AlertIcon), t('storage.error')) : null,
           view === 'settings' ? settingsPage : view === 'cases' ? casesPage : calendarPage,
         ),
+        confettiBurst ? h(Confetti, { key: confettiBurst }) : null,
         dialog
           ? h(EntryDialog, {
               initial: dialog.initial,
               cases: suggestionCases,
               series: data.series,
               privacy,
+              caseRecord: dialog.initial.caseId
+                ? data.cases.find((item) => item.id === dialog.initial.caseId) || null
+                : null,
               onSave: saveEvent,
               onClose: () => setDialog(null),
+              onCloseCase: (caseId, eventId, closureType) =>
+                handleCaseClosed(caseId, true, eventId, closureType),
               t,
             })
           : null,
@@ -7558,6 +8348,8 @@ window.__ModuleLoader__.load({
         addMonths,
         daysBetweenDateKeys,
         applySeriesSyncToFutureEvents,
+        buildExportPayload,
+        buildSyncPayload,
         normalizeCaseKey,
       },
     };
@@ -7604,6 +8396,9 @@ window.__ModuleLoader__.load({
         ensure: function (payload) { return request('ensure', payload); },
         add: function (payload) { return request('add', payload); },
         open: function (payload) { return request('open', payload); },
+        saveFile: function (payload) { return request('saveFile', payload); },
+        syncLoad: function () { return request('syncLoad', {}); },
+        syncSave: function (payload) { return request('syncSave', payload); },
       }
     : null;
 })();

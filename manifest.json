@@ -1,9 +1,9 @@
 {
-    "id":  "map-calendar",
-    "name":  "MAPCalendar",
-    "version":  "1.1.4",
+    "id":  "mapcalendar",
+    "name":  "MAPcalender",
+    "version":  "2.7.0",
     "minAppVersion":  "1.4.0",
-    "description":  "咨询日程面板（独立数据，循环日程）。",
-    "author":  "xuelierrr",
+    "description":  "MAPcalender 咨询日程：桌面、iPhone、iPad 可用；支持数据导出、结案彩带与循环日程整组同步。",
+    "author":  "Local",
     "isDesktopOnly":  false
 }

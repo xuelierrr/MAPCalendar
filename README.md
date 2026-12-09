@@ -1,4 +1,4 @@
-# 咨询日程 · Obsidian 接入包
+# MAPcalender · Obsidian 接入包
 
 这是一个 **Obsidian 桌面端 / iPhone / iPad 插件**，把咨询日程的独立网页界面嵌入 Obsidian 面板。
 
@@ -18,10 +18,10 @@
 ## 安装（桌面端）
 
 1. 找到你的 Obsidian Vault 目录。
-2. 把 `consultation-calendar` 整个文件夹复制到：
+2. 把 `MAPcalendar` 整个文件夹复制到：
 
    ```text
-   <Vault>/.obsidian/plugins/consultation-calendar/
+   <Vault>/.obsidian/plugins/MAPcalendar/
    ```
 
    目录内应包含：
@@ -31,25 +31,26 @@
    main.js
    styles.css
    calendar.html
+   data.json（仅萱版）
    ```
 
 3. 打开 Obsidian → 设置 → 第三方插件。
 4. 关闭安全模式，刷新插件列表。
-5. 启用 **咨询日程**。
+5. 启用 **MAPcalender**。
 6. 点击左侧 ribbon 的日历图标，或执行命令“打开咨询日程”。
 
-## Installation（iPhone / iPad）
+## 安装（iPhone / iPad）
 
 1. 先在电脑上把对应版本的 `consultation-calendar` 文件夹放入 Vault：
 
    ```text
-   <Vault>/.obsidian/plugins/consultation-calendar/
+   <Vault>/.obsidian/plugins/MAPcalendar/
    ```
 
 2. 如果 Vault 在 iCloud Drive 中，等文件同步完成；也可以在 iPad 的“文件”App 中把整个插件文件夹复制进 Vault 的 `.obsidian/plugins/`。
 3. 打开 Obsidian iOS/iPadOS → 设置 → 第三方插件（Community plugins）。
 4. 关闭“受限模式 / Safe mode”，刷新插件列表。
-5. 启用 **咨询日程**。
+5. 启用 **MAPcalender**。
 6. 在左侧栏点击日历图标，或使用命令“打开咨询日程”。
 
 移动端说明：
@@ -58,6 +59,26 @@
 - 插件通过 `srcdoc` 嵌入，不访问 `app://local`，也不需要 Electron。
 - 如果首次加载较慢，是在通过 `requestUrl` 获取 React；之后再打开会更快。
 - 如果面板空白，先在桌面浏览器确认 `calendar.html` 正常，再检查 Obsidian 控制台。
+
+## 导出日程 / 数据
+
+- 设置 → 数据 → **导出日程**。
+- 生成 JSON 数据文件，包含全部日程、个案、循环、设置和模板；DSH 与 Obsidian 使用同一数据结构。
+- Obsidian 内保存到 Vault 的 `咨询日程导出` 文件夹；DSH/网页版使用浏览器下载。
+
+## 设置分类
+
+设置页分为：目标与结算、笔记、转介模板、个性化、数据。
+
+## 个性化与结案
+
+- 设置 → **个性化** → **正常结案撒花**，默认“撒花 + 彩色”。
+- 可选：关闭 / 仅撒花 / 撒花 + 彩色。
+- 结案时选择 **正常结案** 或 **个案脱落**。
+- 正常结案按模式显示彩带/彩色；个案脱落始终无特效。
+- 只有正常结案的那一次日程彩色。
+- 结案按钮只在：编辑日程 → **本次安排**。
+- 当日安排中，结案场次显示“已结案”，脱落场次显示“已脱落”。
 
 ## 使用说明
 
@@ -69,6 +90,7 @@
 - 初筛后第 7 天和第 1 个月显示电话图标；点击打开“转介电话模板”，模板可多条保存和切换。
 - 数据保存在 Obsidian `localStorage`：
   - `dsh.consultation-schedule.v2`
+  - `dsh.consultation-schedule.seed.v8`（萱版导入标记）
   - `dsh.consultation-schedule.layout.v1`
 
 ## 咨询笔记
@@ -102,6 +124,7 @@ Obsidian 版在每条咨询日程下提供笔记按钮：
 ### 数据在哪里
 
 在 Obsidian 的浏览器存储中，不是 Vault 文件；换设备或重装前请先备份。  
+萱版首次打开会用 `seed.v8` 把当前 DSH 数据导入 Obsidian。
 
 ## 限制
 

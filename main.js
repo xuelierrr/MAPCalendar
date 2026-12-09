@@ -1,7 +1,9 @@
-const { Plugin, ItemView, Platform, setIcon, requestUrl } = require('obsidian');
+const { Plugin, ItemView, Platform, PluginSettingTab, Setting, setIcon, requestUrl } = require('obsidian');
 
 const VIEW_TYPE = 'consultation-calendar-view';
 const VIEW_TITLE = '咨询日程';
+const SYNC_FOLDER = 'MAPcalender';
+const SYNC_FILE = `${SYNC_FOLDER}/同步数据.json`;
 const REACT_URL = 'https://unpkg.com/react@18.3.1/umd/react.production.min.js';
 const REACT_DOM_URL = 'https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js';
 const REACT_TAG = '<script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js"></script>';
@@ -141,6 +143,46 @@ class ConsultationCalendarView extends ItemView {
   }
 }
 
+class MapcalenderSettingTab extends PluginSettingTab {
+  constructor(app, plugin) {
+    super(app, plugin);
+    this.plugin = plugin;
+  }
+
+  display() {
+    const { containerEl } = this;
+    containerEl.empty();
+    containerEl.createEl('h2', { text: 'MAPcalender' });
+    containerEl.createEl('p', {
+      text: '如果手机上找不到入口：先在设置里点下面的“打开日历”，或者重新加载 Obsidian。移动端启用插件后会自动尝试打开一次。',
+    });
+
+    new Setting(containerEl)
+      .setName('打开 MAPcalender')
+      .setDesc('打开咨询日历面板。')
+      .addButton((button) =>
+        button
+          .setButtonText('打开日历')
+          .setCta()
+          .onClick(() => this.plugin.activateView()),
+      );
+
+    new Setting(containerEl)
+      .setName('跨设备同步')
+      .setDesc(
+        '日历数据会写入 Vault 的 MAPcalender/同步数据.json。使用 Obsidian Sync、iCloud 或其他 Vault 同步服务同步这个文件；Windows 版选择同一个文件夹即可互通。',
+      );
+
+    const pathLine = containerEl.createEl('p');
+    pathLine.createEl('strong', { text: '同步文件：' });
+    pathLine.createEl('code', { text: SYNC_FILE });
+
+    new Setting(containerEl)
+      .setName('移动端入口')
+      .setDesc('iPhone / iPad 启用插件后会自动打开；也可用左侧日历图标或命令“MAPcalender: 打开日历”。');
+  }
+}
+
 module.exports = class ConsultationCalendarPlugin extends Plugin {
   async onload() {
     this.registerView(VIEW_TYPE, (leaf) => new ConsultationCalendarView(leaf, this));
@@ -158,6 +200,14 @@ module.exports = class ConsultationCalendarPlugin extends Plugin {
       this.statusBarItem.addEventListener('click', () => this.activateView());
     }
 
+    this.addSettingTab(new MapcalenderSettingTab(this.app, this));
+
+    this.addCommand({
+      id: 'open-mapcalender',
+      name: 'MAPcalender: 打开日历',
+      callback: () => this.activateView(),
+    });
+
     this.addCommand({
       id: 'open-consultation-calendar',
       name: '打开咨询日程',
@@ -171,6 +221,12 @@ module.exports = class ConsultationCalendarPlugin extends Plugin {
         callback: () => this.openInBrowser(),
       });
     }
+
+    this.app.workspace.onLayoutReady(() => {
+      if (!Platform.isMobile) return;
+      if (this.app.workspace.getLeavesOfType(VIEW_TYPE).length > 0) return;
+      setTimeout(() => this.activateView(), 600);
+    });
   }
 
   getDir() {
@@ -240,6 +296,24 @@ module.exports = class ConsultationCalendarPlugin extends Plugin {
       console.warn('consultation-calendar local cache build failed', error);
       return false;
     }
+  }
+
+  async readSyncFile() {
+    try {
+      const exists = await this.app.vault.adapter.exists(SYNC_FILE);
+      if (!exists) return { exists: false, content: '' };
+      const content = await this.app.vault.adapter.read(SYNC_FILE);
+      return { exists: true, content };
+    } catch (error) {
+      console.error('MAPcalender sync read failed', error);
+      return { exists: false, content: '', error: error.message || String(error) };
+    }
+  }
+
+  async writeSyncFile(content) {
+    await this.ensureFolder(SYNC_FOLDER);
+    await this.app.vault.adapter.write(SYNC_FILE, String(content || ''));
+    return { path: SYNC_FILE };
   }
 
   async getCalendarHtml() {
@@ -396,6 +470,21 @@ module.exports = class ConsultationCalendarPlugin extends Plugin {
     return { path };
   }
 
+  async saveExportFile(payload) {
+    const folder = '咨询日程导出';
+    await this.ensureFolder(folder);
+    const rawName = String(payload.filename || '').trim();
+    const base = (sanitizeNotePart(rawName.replace(/\.json$/i, '')) || '咨询日程-数据').slice(0, 110);
+    let index = 1;
+    let path = `${folder}/${base}.json`;
+    while (this.app.vault.getAbstractFileByPath(path)) {
+      index += 1;
+      path = `${folder}/${base}-${index}.json`;
+    }
+    await this.app.vault.create(path, String(payload.content || ''));
+    return { path };
+  }
+
   async openNote(path) {
     const file = this.app.vault.getAbstractFileByPath(path);
     if (!file) throw new Error('笔记文件不存在');
@@ -418,6 +507,15 @@ module.exports = class ConsultationCalendarPlugin extends Plugin {
     }
     if (action === 'open') {
       return this.openNote(payload.path);
+    }
+    if (action === 'saveFile') {
+      return this.saveExportFile(payload);
+    }
+    if (action === 'syncLoad') {
+      return this.readSyncFile();
+    }
+    if (action === 'syncSave') {
+      return this.writeSyncFile(payload && payload.content);
     }
     throw new Error(`Unknown note action: ${action}`);
   }
