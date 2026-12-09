@@ -31,7 +31,7 @@
    main.js
    styles.css
    calendar.html
-   data.json（数据文件）
+   data.json（仅萱版）
    ```
 
 3. 打开 Obsidian → 设置 → 第三方插件。
