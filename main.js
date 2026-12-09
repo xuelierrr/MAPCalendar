@@ -1,4 +1,4 @@
-const { Plugin, ItemView, Platform, PluginSettingTab, Setting, setIcon } = require('obsidian');
+const { Plugin, ItemView, Platform, PluginSettingTab, Setting, setIcon, Notice } = require('obsidian');
 
 const VIEW_TYPE = 'consultation-calendar-view';
 const VIEW_TITLE = '咨询日程';
@@ -64,6 +64,7 @@ class ConsultationCalendarView extends ItemView {
     super(leaf);
     this.plugin = plugin;
     this.noteMessageHandler = null;
+    this.loadTimeout = null;
   }
 
   getViewType() {
@@ -92,6 +93,16 @@ class ConsultationCalendarView extends ItemView {
     title.textContent = VIEW_TITLE;
     header.appendChild(icon);
     header.appendChild(title);
+    const openButton = document.createElement('button');
+    openButton.className = 'consultation-calendar-open';
+    openButton.textContent = '在浏览器打开';
+    openButton.addEventListener('click', () => {
+      this.plugin.openInBrowser().catch((error) => {
+        console.error('consultation-calendar open browser failed', error);
+        new Notice(`无法在浏览器打开：${error.message || error}`);
+      });
+    });
+    if (!Platform.isMobile) header.appendChild(openButton);
     container.appendChild(header);
 
     const loading = document.createElement('div');
@@ -104,6 +115,23 @@ class ConsultationCalendarView extends ItemView {
     frame.setAttribute('title', VIEW_TITLE);
     frame.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms allow-modals allow-popups');
     container.appendChild(frame);
+    let frameStarted = false;
+    let frameLoaded = false;
+    frame.addEventListener('load', () => {
+      if (!frameStarted || frameLoaded) return;
+      frameLoaded = true;
+      loading.remove();
+    });
+    frame.addEventListener('error', () => {
+      if (!frameStarted) return;
+      loading.textContent = '无法加载咨询日程：iframe 加载失败';
+      loading.classList.add('consultation-calendar-loading--error');
+    });
+    this.loadTimeout = setTimeout(() => {
+      if (!frameStarted || frameLoaded) return;
+      loading.textContent = '日历加载超时，请关闭面板后重试。';
+      loading.classList.add('consultation-calendar-loading--error');
+    }, 15000);
 
     this.noteMessageHandler = async (event) => {
       if (!frame.contentWindow || event.source !== frame.contentWindow) return;
@@ -133,17 +161,33 @@ class ConsultationCalendarView extends ItemView {
     try {
       const html = await this.plugin.getCalendarHtml();
       if (!html) throw new Error('无法载入内嵌日历');
-      frame.srcdoc = html;
+      frameStarted = true;
+      if (Platform.isMobile) {
+        frame.srcdoc = html;
+      } else {
+        const src = await this.plugin.getCalendarSrc();
+        if (src) {
+          frame.src = src;
+        } else {
+          console.error('consultation-calendar local html unavailable; falling back to srcdoc');
+          new Notice('日历本地缓存生成失败，已使用内嵌模式；桌面旧数据可能不可见。');
+          frame.srcdoc = html;
+        }
+      }
     } catch (error) {
+      if (this.loadTimeout) clearTimeout(this.loadTimeout);
       console.error('consultation-calendar load failed', error);
       loading.textContent = `无法加载咨询日程：${error.message}`;
       loading.classList.add('consultation-calendar-loading--error');
       return;
     }
-    loading.remove();
   }
 
   onClose() {
+    if (this.loadTimeout) {
+      clearTimeout(this.loadTimeout);
+      this.loadTimeout = null;
+    }
     if (this.noteMessageHandler) {
       window.removeEventListener('message', this.noteMessageHandler);
       this.noteMessageHandler = null;
@@ -222,6 +266,21 @@ module.exports = class ConsultationCalendarPlugin extends Plugin {
       callback: () => this.activateView(),
     });
 
+    if (!Platform.isMobile) {
+      this.addCommand({
+        id: 'open-consultation-calendar-browser',
+        name: '在浏览器中打开咨询日程',
+        callback: async () => {
+          try {
+            await this.openInBrowser();
+          } catch (error) {
+            console.error('consultation-calendar open browser failed', error);
+            new Notice(`无法在浏览器打开：${error.message || error}`);
+          }
+        },
+      });
+    }
+
     this.app.workspace.onLayoutReady(() => {
       if (!Platform.isMobile) return;
       if (this.app.workspace.getLeavesOfType(VIEW_TYPE).length > 0) return;
@@ -231,6 +290,89 @@ module.exports = class ConsultationCalendarPlugin extends Plugin {
 
   getDir() {
     return this.manifest.dir || '';
+  }
+
+  getBasePath() {
+    return this.app.vault.adapter.basePath || '';
+  }
+
+  async ensureLocalHtml() {
+    if (Platform.isMobile) return false;
+    const dir = this.getDir();
+    const basePath = this.getBasePath();
+    if (!dir || !basePath) return false;
+    const relative = `${dir}/calendar.local.html`;
+    try {
+      const html = await this.getCalendarHtml();
+      if (!html) return false;
+      let exists = false;
+      let current = '';
+      try {
+        exists = await this.app.vault.adapter.exists(relative);
+        if (exists) current = await this.app.vault.adapter.read(relative);
+      } catch (error) {
+        console.warn('consultation-calendar adapter read local html failed', error);
+      }
+      if (!exists || current !== html) {
+        let written = false;
+        try {
+          await this.app.vault.adapter.write(relative, html);
+          written = true;
+        } catch (error) {
+          console.warn('consultation-calendar adapter write local html failed', error);
+        }
+        if (!written) {
+          const fs = require('fs');
+          const path = require('path');
+          const full = path.join(basePath, relative);
+          fs.mkdirSync(path.dirname(full), { recursive: true });
+          fs.writeFileSync(full, html, 'utf8');
+        }
+      }
+      return true;
+    } catch (error) {
+      console.error('consultation-calendar local html write failed', error);
+      return false;
+    }
+  }
+
+  async getCalendarSrc() {
+    if (Platform.isMobile) return '';
+    const dir = this.getDir();
+    if (!dir) return '';
+    const ready = await this.ensureLocalHtml();
+    if (!ready) return '';
+    const relative = `${dir}/calendar.local.html`;
+    try {
+      const src = this.app.vault.adapter.getResourcePath(relative);
+      if (src) return src;
+    } catch (error) {
+      console.warn('consultation-calendar getResourcePath failed', error);
+    }
+    if (this.getBasePath()) {
+      const full = `${this.getBasePath()}/${relative}`.replace(/\\/g, '/');
+      return `app://local/${encodeURI(full)}`;
+    }
+    return '';
+  }
+
+  async getCalendarFileUrl() {
+    if (Platform.isMobile) return '';
+    const dir = this.getDir();
+    const basePath = this.getBasePath();
+    if (!dir || !basePath) return '';
+    const ready = await this.ensureLocalHtml();
+    if (!ready) return '';
+    const full = `${basePath}/${dir}/calendar.local.html`.replace(/\\/g, '/');
+    const normalized = full.startsWith('/') ? full : `/${full}`;
+    return `file://${encodeURI(normalized)}`;
+  }
+
+  async openInBrowser() {
+    if (Platform.isMobile) return;
+    const url = await this.getCalendarFileUrl();
+    if (!url) throw new Error('本地日历文件生成失败');
+    require('electron').shell.openExternal(url);
   }
 
   async readPluginData() {
@@ -246,6 +388,20 @@ module.exports = class ConsultationCalendarPlugin extends Plugin {
       return { data, hash: contentHash(raw) };
     } catch (error) {
       console.warn('consultation-calendar plugin data.json read failed', error);
+      return null;
+    }
+  }
+
+  readParentLegacyData() {
+    if (Platform.isMobile) return null;
+    try {
+      const raw = window.localStorage.getItem('dsh.consultation-schedule.v2');
+      if (!raw) return null;
+      const data = JSON.parse(raw);
+      if (!data || !Array.isArray(data.cases) || !Array.isArray(data.events)) return null;
+      return { data, hash: `parent-${contentHash(raw)}` };
+    } catch (error) {
+      console.warn('consultation-calendar parent legacy data read failed', error);
       return null;
     }
   }
@@ -276,7 +432,7 @@ module.exports = class ConsultationCalendarPlugin extends Plugin {
       console.error('consultation-calendar embedded html decode failed', error);
       return '';
     }
-    const seed = await this.readPluginData();
+    const seed = (await this.readPluginData()) || this.readParentLegacyData();
     if (!seed) return html;
     const payload = JSON.stringify(seed.data)
       .replace(/</g, '\\u003c')

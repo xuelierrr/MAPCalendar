@@ -5,7 +5,7 @@ MAPcalender 是一个 Obsidian 咨询日程插件，支持桌面端、iPhone 和
 ## 版本
 
 - manifest id：`map-calendar`
-- 版本：`2.8.2`
+- 版本：`2.8.5`
 - 仅新版，不包含萱版或个人数据。
 
 ## 安装
@@ -29,6 +29,18 @@ styles.css
 ```
 
 日历界面（HTML、React、ReactDOM）已全部内嵌进 `main.js`，不需要也不会加载 `calendar.html`。没有远程脚本、CDN 或外部样式请求。
+
+## 桌面端缓存
+
+桌面端不会从 Release 读取 HTML。插件会把内嵌 HTML 生成到插件目录：
+
+```text
+calendar.local.html
+```
+
+然后通过 Obsidian 的资源路径（app://local）加载。这样保留旧的桌面 localStorage origin，避免升级后历史数据不可见。该文件是运行时缓存，不属于 Release 产物。
+
+移动端继续使用内嵌 HTML 的 `srcdoc`，不调用 Node/Electron API。
 
 ## 入口
 

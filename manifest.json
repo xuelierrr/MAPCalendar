@@ -1,9 +1,9 @@
 {
-  "id": "map-calendar",
-  "name": "MAPcalender",
-  "version": "2.8.2",
-  "minAppVersion": "1.4.0",
-  "description": "MAPcalender consultation calendar with iOS entry, shared sync, case closure effects, data backup/import and bilingual notes.",
-  "author": "YUTOj",
-  "isDesktopOnly": false
+    "id":  "map-calendar",
+    "name":  "MAPcalender",
+    "minAppVersion":  "1.4.0",
+    "description":  "MAPcalender consultation calendar with iOS entry, shared sync, case closure effects, data backup/import and bilingual notes.",
+    "author":  "YUTOj",
+    "isDesktopOnly":  false,
+    "version":  "2.8.5"
 }
