@@ -493,6 +493,23 @@ module.exports = class ConsultationCalendarPlugin extends Plugin {
     return { path: file.path };
   }
 
+  async exportBackup(payload) {
+    const base = sanitizeNotePart(payload && payload.folderName) || 'MAPcalender 数据备份 Data Backup';
+    let folder = base;
+    let index = 2;
+    while (this.app.vault.getAbstractFileByPath(folder)) {
+      folder = `${base}-${index}`;
+      index += 1;
+    }
+    await this.app.vault.createFolder(folder);
+    const dataPath = `${folder}/data.json`;
+    const noteName = sanitizeNotePart(payload && payload.noteName) || '数据说明 Data Notes.md';
+    const notePath = `${folder}/${noteName}`;
+    await this.app.vault.create(dataPath, String((payload && payload.dataContent) || ''));
+    await this.app.vault.create(notePath, String((payload && payload.noteContent) || ''));
+    return { folder, dataPath, notePath };
+  }
+
   async handleNoteRequest(action, payload) {
     if (action === 'query') {
       return { paths: this.findNotePaths(payload.titleBase) };
@@ -510,6 +527,9 @@ module.exports = class ConsultationCalendarPlugin extends Plugin {
     }
     if (action === 'saveFile') {
       return this.saveExportFile(payload);
+    }
+    if (action === 'exportBackup') {
+      return this.exportBackup(payload);
     }
     if (action === 'syncLoad') {
       return this.readSyncFile();

@@ -1,9 +1,9 @@
 {
-    "id":  "mapcalendar",
-    "name":  "MAPcalender",
-    "version":  "2.7.0",
-    "minAppVersion":  "1.4.0",
-    "description":  "MAPcalender 咨询日程：桌面、iPhone、iPad 可用；支持数据导出、结案彩带与循环日程整组同步。",
-    "author":  "Local",
-    "isDesktopOnly":  false
+  "id": "mapcalendar",
+  "name": "MAPcalender",
+  "version": "2.8.0",
+  "minAppVersion": "1.4.0",
+  "description": "MAPcalender consultation calendar with iOS entry, shared sync, case closure effects, data backup/import and bilingual notes.",
+  "author": "YUTOj",
+  "isDesktopOnly": false
 }

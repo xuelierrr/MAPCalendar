@@ -315,7 +315,11 @@ window.__ModuleLoader__.load({
       'settings.closureEffectBoth': '撒花 + 彩色',
       'settings.closureEffectsHint': '正常结案时：关闭无特效；仅撒花只有彩带；撒花+彩色同时给该次结案日程加五彩标记。个案脱落始终无特效。',
       'settings.export': '导出日程',
-      'settings.exportHint': '导出 JSON 数据文件，包含全部日程、个案、循环、设置和电话模板；DSH 与 Obsidian 使用同一数据结构。',
+      'settings.import': '导入 data.json',
+      'settings.importConfirm': '导入会覆盖当前全部日程、个案、循环和设置，且不可撤销。确认导入？',
+      'settings.imported': 'data.json 已导入。',
+      'settings.importFailed': '不是有效的 data.json 文件。',
+      'settings.exportHint': '导出为 data.json + 双语说明笔记，放在一个带日期时间的备份文件夹中；Obsidian 内会直接出现在 Vault 里。导入会覆盖当前数据。',
       'settings.clear': '清空全部日程',
       'settings.clearYes': '确认清空',
       'settings.clearNo': '取消',
@@ -423,6 +427,8 @@ window.__ModuleLoader__.load({
       'templates.untitled': '未命名模板',
       'templates.saved': '转介电话模板已保存。',
       'export.saved': '数据已保存到 {path}',
+      'export.savedFolder': '数据备份已保存到 {path}',
+      'export.downloadedFiles': '已下载 data.json 和说明文件。',
       'export.canceled': '已取消导出。',
       'export.downloaded': '数据文件已开始下载。',
       'export.failed': '导出失败，请重试。',
@@ -710,7 +716,11 @@ window.__ModuleLoader__.load({
       'settings.closureEffectsHint': 'For a normal closure: Off shows nothing; Confetti only plays confetti; Confetti + rainbow also colors that closure session. Case dropout never shows effects.',
       'settings.clear': 'Clear all sessions',
       'settings.export': 'Export schedule',
-      'settings.exportHint': 'Exports a JSON data file with all events, cases, recurring plans, settings and call templates. DSH and Obsidian use the same schema.',
+      'settings.import': 'Import data.json',
+      'settings.importConfirm': 'Importing overwrites all current schedules, cases, recurring plans and settings. This cannot be undone. Import?',
+      'settings.imported': 'data.json imported.',
+      'settings.importFailed': 'This is not a valid data.json file.',
+      'settings.exportHint': 'Exports a data.json plus a bilingual notes file inside a dated backup folder. In Obsidian the folder appears directly in the vault. Importing overwrites current data.',
       'settings.clearYes': 'Clear everything',
       'settings.clearNo': 'Cancel',
       'settings.save': 'Save settings',
@@ -817,6 +827,8 @@ window.__ModuleLoader__.load({
       'templates.untitled': 'Untitled template',
       'templates.saved': 'Referral call template saved.',
       'export.saved': 'Data saved to {path}',
+      'export.savedFolder': 'Data backup saved to {path}',
+      'export.downloadedFiles': 'data.json and the notes file have been downloaded.',
       'export.canceled': 'Export canceled.',
       'export.downloaded': 'The data file download has started.',
       'export.failed': 'Export failed. Please try again.',
@@ -2831,6 +2843,16 @@ window.__ModuleLoader__.load({
       );
     }
 
+    function UploadIcon({ size = 14 }) {
+      return h(
+        Icon,
+        { size },
+        h('path', { d: 'M12 20V9.5', stroke: 'currentColor', strokeWidth: 1.6, strokeLinecap: 'round' }),
+        h('path', { d: 'm7.8 13.7 4.2-4.2 4.2 4.2', stroke: 'currentColor', strokeWidth: 1.6, strokeLinecap: 'round', strokeLinejoin: 'round' }),
+        h('path', { d: 'M5 4.5h14', stroke: 'currentColor', strokeWidth: 1.6, strokeLinecap: 'round' }),
+      );
+    }
+
     function ClockIcon({ size = 15 }) {
       return h(
         Icon,
@@ -3812,6 +3834,8 @@ window.__ModuleLoader__.load({
       }
       if (selectedWeek < minWeek) minWeek = selectedWeek;
       if (selectedWeek > maxWeek) maxWeek = selectedWeek;
+      const nextYearEnd = startOfWeek(new Date(todayWeek.getFullYear() + 1, 11, 31));
+      if (nextYearEnd > maxWeek) maxWeek = nextYearEnd;
       minWeek = addDays(minWeek, -14);
       maxWeek = addDays(maxWeek, 14);
       const weeks = [];
@@ -4584,6 +4608,63 @@ window.__ModuleLoader__.load({
       } catch (_error) {
         return 'device';
       }
+    }
+
+    function buildBackupBundle(data, now) {
+      const when = now || new Date();
+      const datePart = dateKey(when);
+      const timePart = `${String(when.getHours()).padStart(2, '0')}-${String(when.getMinutes()).padStart(2, '0')}`;
+      const folderName = `MAPcalender 数据备份 Data Backup ${datePart} ${timePart}`;
+      const displayTime = `${datePart} ${String(when.getHours()).padStart(2, '0')}:${String(when.getMinutes()).padStart(2, '0')}`;
+      const cases = Array.isArray(data.cases) ? data.cases.length : 0;
+      const series = Array.isArray(data.series) ? data.series.length : 0;
+      const events = Array.isArray(data.events) ? data.events.length : 0;
+      const periods = data.settings && Array.isArray(data.settings.periods) ? data.settings.periods.length : 0;
+      const dataContent = JSON.stringify(data, null, 2);
+      const noteContent = [
+        '# MAPcalender 数据备份 / Data Backup',
+        '',
+        `- 导出时间 / Exported: ${displayTime}`,
+        `- 个案 / Cases: ${cases}`,
+        `- 循环日程 / Recurring plans: ${series}`,
+        `- 日程 / Events: ${events}`,
+        `- 目标周期 / Target periods: ${periods}`,
+        '',
+        '## 文件 / Files',
+        '',
+        '- `data.json`：可直接导入的原始日历数据 / directly importable calendar data',
+        '- 本说明 / this note',
+        '',
+        '## 如何移植 / How to migrate',
+        '',
+        '推荐 / Recommended:',
+        '',
+        '1. 在 Obsidian 打开 MAPcalender 日历。',
+        '2. 设置 → 数据 → **导入 data.json**，选择本文件夹里的 `data.json`。',
+        '3. 确认覆盖当前数据。',
+        '',
+        '手动替换 / Manual replace:',
+        '',
+        '- 把 `data.json` 放到：',
+        '',
+        '  `<Vault>/.obsidian/plugins/MAPcalendar/data.json`',
+        '',
+        '  替换原来的 `data.json` / replace the original file.',
+        '- 新版插件不会自动读取手动替换的文件；替换后仍请在日历中：设置 → 数据 → **导入 data.json**，选择该文件。',
+        '- 然后重新加载插件或重启 Obsidian。',
+        '',
+        'Windows 独立版 / Windows app:',
+        '',
+        '- 打开 设置 → 数据 → 导入 data.json，选择本文件夹里的 `data.json`。',
+        '',
+        '## ⚠️ 不可撤销警告 / Irreversible warning',
+        '',
+        '- 导入或替换会覆盖当前的日程、个案、循环和设置，且不可撤销。',
+        '- 请在操作前自行确认已有备份。',
+        '- Importing or replacing overwrites all current schedules, cases, recurring plans and settings. This cannot be undone.',
+        '',
+      ].join('\n');
+      return { folderName, dataContent, noteContent, noteName: '数据说明 Data Notes.md', counts: { cases, series, events, periods } };
     }
 
     function buildSyncPayload(data, updatedAt) {
@@ -6064,7 +6145,7 @@ window.__ModuleLoader__.load({
       );
     }
 
-    function SettingsPage({ data, onBack, onSave, onClear, onExport, onSaveTemplates, preferences, onSavePreferences, t }) {
+    function SettingsPage({ data, onBack, onSave, onClear, onExport, onImport, onSaveTemplates, preferences, onSavePreferences, t }) {
       const [periods, setPeriods] = React.useState(() =>
         data.settings.periods.map((period) => ({
           ...period,
@@ -6597,6 +6678,12 @@ window.__ModuleLoader__.load({
               { type: 'button', className: 'cs-btn', onClick: onExport },
               h(DownloadIcon),
               t('settings.export'),
+            ),
+            h(
+              'button',
+              { type: 'button', className: 'cs-btn', onClick: onImport },
+              h(UploadIcon),
+              t('settings.import'),
             ),
             confirmClear
               ? h(
@@ -7956,35 +8043,68 @@ window.__ModuleLoader__.load({
 
       async function exportData() {
         const now = new Date();
-        const exportedAt = now.toISOString();
-        const payload = buildExportPayload(data, exportedAt);
-        const content = JSON.stringify(payload, null, 2);
-        const filename = `咨询日程-数据-${dateKey(now)}-${now
-          .toTimeString()
-          .slice(0, 5)
-          .replace(':', '')}.json`;
+        const bundle = buildBackupBundle(data, now);
         let bridgeError = null;
-        if (props.noteBridge && typeof props.noteBridge.saveFile === 'function') {
+        if (props.noteBridge && typeof props.noteBridge.exportBackup === 'function') {
           try {
-            const result = await props.noteBridge.saveFile({ filename, content });
+            const result = await props.noteBridge.exportBackup({
+              folderName: bundle.folderName,
+              dataContent: bundle.dataContent,
+              noteContent: bundle.noteContent,
+              noteName: bundle.noteName,
+            });
             if (result && result.canceled) {
               showFlash(t('export.canceled'));
               return;
             }
-            showFlash(t('export.saved', { path: result.path || filename }));
+            showFlash(t('export.savedFolder', { path: result.folder || result.path || bundle.folderName }));
             return;
           } catch (error) {
             bridgeError = error;
-            console.warn('consultation-calendar export saveFile failed', error);
+            console.warn('consultation-calendar export backup failed', error);
           }
         }
         try {
-          downloadTextFile(filename, content, 'application/json;charset=utf-8');
-          showFlash(t('export.downloaded'));
+          downloadTextFile('data.json', bundle.dataContent, 'application/json;charset=utf-8');
+          setTimeout(() => {
+            downloadTextFile(bundle.noteName, bundle.noteContent, 'text/markdown;charset=utf-8');
+          }, 250);
+          showFlash(t('export.downloadedFiles'));
         } catch (error) {
           console.error('consultation-calendar export download failed', error);
           showFlash(bridgeError ? t('export.failed') : t('export.downloadFailed'));
         }
+      }
+
+      function importData() {
+        const input = document.createElement('input');
+        input.type = 'file';
+        input.accept = '.json,application/json';
+        input.style.display = 'none';
+        input.addEventListener('change', async () => {
+          try {
+            const file = input.files && input.files[0];
+            if (!file) return;
+            const content = await file.text();
+            const parsed = JSON.parse(content);
+            const raw = parsed && parsed.data && typeof parsed.data === 'object' ? parsed.data : parsed;
+            if (!raw || !Array.isArray(raw.cases) || !Array.isArray(raw.events)) {
+              showFlash(t('settings.importFailed'));
+              return;
+            }
+            if (!window.confirm(t('settings.importConfirm'))) return;
+            const imported = normalizeStored(raw);
+            setData(imported);
+            showFlash(t('settings.imported'));
+          } catch (error) {
+            console.error('consultation-calendar import failed', error);
+            showFlash(t('settings.importFailed'));
+          } finally {
+            input.remove();
+          }
+        });
+        document.body.appendChild(input);
+        input.click();
       }
 
       function clearAll() {
@@ -8130,6 +8250,7 @@ window.__ModuleLoader__.load({
         onSave: saveSettings,
         onClear: clearAll,
         onExport: exportData,
+        onImport: importData,
         onSaveTemplates: saveCallTemplates,
         preferences: data.preferences || { closureEffectMode: 'both' },
         onSavePreferences: savePreferences,
@@ -8350,6 +8471,7 @@ window.__ModuleLoader__.load({
         applySeriesSyncToFutureEvents,
         buildExportPayload,
         buildSyncPayload,
+        buildBackupBundle,
         normalizeCaseKey,
       },
     };
@@ -8398,6 +8520,7 @@ window.__ModuleLoader__.load({
         open: function (payload) { return request('open', payload); },
         saveFile: function (payload) { return request('saveFile', payload); },
         syncLoad: function () { return request('syncLoad', {}); },
+        exportBackup: function (payload) { return request('exportBackup', payload); },
         syncSave: function (payload) { return request('syncSave', payload); },
       }
     : null;
