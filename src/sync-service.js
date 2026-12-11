@@ -1,8 +1,8 @@
 'use strict';
 // All I/O is injected so the same service runs on desktop, mobile, and in tests.
 class CalendarSyncService {
-  constructor({ adapter, folder, localFolder, core, uuid, now = () => new Date().toISOString() }) {
-    Object.assign(this, { adapter, folder, localFolder, core, uuid, now });
+  constructor({ adapter, folder, localFolder, core, uuid, publish, ensureSharedFolder, now = () => new Date().toISOString() }) {
+    Object.assign(this, { adapter, folder, localFolder, core, uuid, publish, ensureSharedFolder, now });
     this.chain = Promise.resolve();
     this.state = null;
     this.errors = [];
@@ -142,7 +142,7 @@ class CalendarSyncService {
       let remote;
       try { remote = this.reduce(bootstrap); }
       catch (error) { this.errors.push({ path: this.folder, error: String(error.message || error) }); }
-      const different = !remote || this.state.candidates.some(c => !this.core.equal(c.data, remote.data));
+      const different = !remote || (this.state.draftDirty && !this.core.equal(this.state.draft, remote.data)) || this.state.candidates.some(c => !this.core.equal(c.data, remote.data));
       if (!different) {
         this.state.selected = bootstrap.bootstrapId;
         this.state.acknowledged = [bootstrap.bootstrapId];
@@ -159,7 +159,8 @@ class CalendarSyncService {
     return this.core.reduce(bootstrap, ops);
   }
   needsChoice() {
-    return !this.state.selected || this.state.bootstraps.some(b => !this.state.acknowledged.includes(b.bootstrapId));
+    const anchor = this.state.bootstraps.map(b => b.bootstrapId).sort()[0];
+    return !this.state.selected || this.state.selected !== anchor || this.state.bootstraps.some(b => !this.state.acknowledged.includes(b.bootstrapId));
   }
   snapshot() {
     let reduced = null, reductionError = null;
@@ -189,7 +190,8 @@ class CalendarSyncService {
   async put(kind, value) {
     const id = kind === 'op' ? value.opId : value.bootstrapId;
     const folder = this.folder + '/' + (kind === 'op' ? 'ops' : 'bootstrap');
-    await this.mkdir(folder);
+    if (this.ensureSharedFolder) await this.ensureSharedFolder(folder);
+    else await this.mkdir(folder);
     const path = folder + '/' + id + '.json';
     if (await this.adapter.exists(path)) {
       if (!this.core.equal(JSON.parse(await this.adapter.read(path)), value)) throw new Error('Immutable sync file collision: ' + id);
@@ -201,6 +203,14 @@ class CalendarSyncService {
     if (!this.core.equal(JSON.parse(await this.adapter.read(temporary)), value)) throw new Error('Sync write verification failed: ' + id);
     if (await this.adapter.exists(path)) {
       if (!this.core.equal(JSON.parse(await this.adapter.read(path)), value)) throw new Error('Immutable sync file collision: ' + id);
+      await this.adapter.remove(temporary);
+    } else if (this.publish) {
+      // Use the public Vault API for visible shared files so mobile and Sync receive create events.
+      try { await this.publish(path, JSON.stringify(value)); }
+      catch (error) {
+        if (!await this.adapter.exists(path)) throw error;
+        if (!this.core.equal(JSON.parse(await this.adapter.read(path)), value)) throw error;
+      }
       await this.adapter.remove(temporary);
     } else await this.adapter.rename(temporary, path);
     if (!this.core.equal(JSON.parse(await this.adapter.read(path)), value)) throw new Error('Sync write verification failed: ' + id);
@@ -248,6 +258,7 @@ class CalendarSyncService {
         this.state.outbox.push({ kind: 'op', value: op });
       } else {
         this.state.draft = this.core.apply(this.state.draft, mutations);
+        this.state.draftDirty = true;
       }
       this.state.receipts[opId] = receipt;
       await this.persist(); // Acknowledgement happens only after the local journal is verified.
@@ -293,12 +304,17 @@ class CalendarSyncService {
         this.state.selected = id;
         this.state.outbox.push({ kind: 'bootstrap', value: bootstrap });
       } else {
-        const chosen = sourceId.startsWith('bootstrap:') ? this.state.bootstraps.find(b => 'bootstrap:' + b.bootstrapId === sourceId) :
-          this.state.bootstraps.find(b => b.bootstrapId === this.state.selected) || [...this.state.bootstraps].sort((a, b) => this.core.compare(a.bootstrapId, b.bootstrapId))[0];
+        // All devices must use the same anchor after discovering the same initializations.
+        // The user selects CONTENT, not a private per-device active dataset.
+        const chosen = [...this.state.bootstraps].sort((a, b) => this.core.compare(a.bootstrapId, b.bootstrapId))[0];
         this.state.selected = chosen.bootstrapId;
         const base = this.reduce(chosen);
         if (base.pending.length) throw new Error('初始化依赖尚未到齐，请稍后重试');
-        const mutations = this.core.diff(base.data, selectedData);
+        const histories = this.state.bootstraps.map(b => this.reduce(b));
+        if (histories.some(r => r.pending.length)) throw new Error('初始化依赖尚未到齐，请稍后重试');
+        // Record the complete choice, including deletions of records in other initializations.
+        // Otherwise a concurrent no-op choice would be invisible and silently lose to another choice.
+        const mutations = this.core.snapshotMutations(selectedData, histories.map(r => r.data));
         if (mutations.length) {
           const op = { protocolVersion: 3, opId: this.uuid(), datasetId: base.datasetId, parents: base.heads, mutations, deviceId: this.state.deviceId, createdAt: this.now() };
           this.state.ops.push(op);
@@ -312,6 +328,7 @@ class CalendarSyncService {
       this.state.outbox = this.state.outbox.filter(entry => entry.kind === 'bootstrap' || entry.value.datasetId === datasetId || (!entry.value.datasetId && !active.datasetId));
       this.state.acknowledged = this.state.bootstraps.map(b => b.bootstrapId);
       this.state.draft = null;
+      this.state.draftDirty = false;
       await this.persist();
       await this.flush();
       return { ...this.snapshot(), backupPath };

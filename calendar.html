@@ -11052,6 +11052,11 @@ window.__ModuleLoader__.load({
         if (syncClient.current) syncClient.current.change(data);
       }, [data]);
 
+      // Queue the user's save above before applying any remote snapshot on form close.
+      React.useLayoutEffect(() => {
+        if (syncClient.current) syncClient.current.setPaused(Boolean(dialog || templateOpen || view === 'settings'));
+      }, [dialog, templateOpen, view]);
+
       React.useEffect(() => () => {
         if (confettiTimer.current) clearTimeout(confettiTimer.current);
       }, []);
@@ -11737,6 +11742,7 @@ window.__ModuleLoader__.load({
       async function migrateSyncV3(sourceId) {
         try {
           const result = await syncClient.current.action('calendarMigrate', { sourceId });
+          setView('calendar');
           showFlash(t('sync.migrationSaved', { path: result.backupPath }));
         } catch (error) { showFlash(String(error.message || error)); }
       }
@@ -11770,7 +11776,7 @@ window.__ModuleLoader__.load({
 
       function exportSyncDiagnostics() {
         const payload = {
-          pluginVersion: '3.0.0',
+          pluginVersion: '__PLUGIN_VERSION__',
           protocolVersion: 3,
           platform: navigator.userAgent,
           deviceId: syncInfo.deviceId || '',

@@ -10,13 +10,15 @@ node scripts/check.mjs
 node scripts/test.mjs
 ```
 
-当前自动化测试共 **32 项**：
+当前自动化测试共 **52 项**：
 
 | 测试文件 | 数量 | 覆盖 |
 |---|---:|---|
-| `tests/sync.test.cjs` | 23 | 初始化、时钟偏差、并发、缺失依赖、删除冲突、离线重试、迁移与备份、数据集隔离 |
-| `tests/client.test.cjs` | 7 | 读取期间编辑、写入期间编辑、丢回执重试、面板重建、恢复错误、迁移期间编辑 |
-| `tests/plugin.test.cjs` | 2 | 实际生成包加载、Vault 身份注入、关闭面板后的宿主重试 |
+| `tests/sync.test.cjs` | 25 | 初始化、时钟偏差、并发、缺失依赖、删除冲突、离线重试、迁移与备份、数据集隔离 |
+| `tests/client.test.cjs` | 14 | 读取期间编辑、写入期间编辑、丢回执重试、面板重建、恢复错误、迁移期间编辑 |
+| `tests/plugin.test.cjs` | 3 | 实际生成包加载、Vault 身份注入、关闭面板后的宿主重试、公开 Vault API 创建文件 |
+| `tests/replicas.test.cjs` | 9 | 独立磁盘 Vault、乱序文件、草稿保护、多初始化收敛、写入失败与完整客户端恢复、表单并发 |
+| `tests/package.test.cjs` | 1 | 安装附件、归档完整性、版本和 SHA256 校验 |
 
 全部通过。另已检查生成文件与源码一致，插件入口及 8 段内嵌脚本语法通过。
 
@@ -34,9 +36,13 @@ node scripts/test.mjs
 PASS: embedded React UI rendered; settings, migration with backup, concurrent-version review, and conflict resolution completed through host bridge.
 ```
 
-浏览器脚本使用模拟 Vault 和真实页面，不等同于真实 Obsidian 或 Sync 验收。
+另已使用 `scripts/browser-replicas.mjs` 运行两个带真实沙箱配置的内嵌 React 页面，采用独立宿主存储，只传输共享 JSON。验证 A 创建的活动显示于 B，B 通过真实编辑表单保存后，A 显示修改，双方数据完全一致。
 
-## 发布前待完成的真实设备验收
+日志规模测试覆盖一万条因果操作与一万条缺失根依赖的等待链，避免完整祖先集合造成的内存膨胀或递归栈溢出。
+
+浏览器脚本使用模拟 Vault 和真实页面，不等同于真实 Obsidian 或 Sync 云端验收。
+
+## 未执行的真实设备验收范围
 
 使用独立测试 Vault，在桌面与 iOS 至少各一台设备上执行；Android 如作为支持平台也应验证。不要在唯一的真实数据副本上测试。
 
@@ -57,4 +63,4 @@ PASS: embedded React UI rendered; settings, migration with backup, concurrent-ve
 | 导出备份、导入恢复 | 当前数据先可导出，导入结果同步到另一设备 |
 | 笔记与布局回归 | 咨询 / 督导 / 活动笔记正常，移动端布局可用 |
 
-实际验证时记录 Obsidian、插件、操作系统版本，以及两边的 Sync 配置与日志。只有这些检查通过后才应决定正式发布；本次没有创建 Release。
+实际验证时记录 Obsidian、插件、操作系统版本，以及两边的 Sync 配置与日志。3.0.1 的发布依据是上述自动化、文件系统与浏览器验证；本环境没有连接用户的 Obsidian Sync 账号或真实移动设备，发布不表示这些真实设备检查已经执行。

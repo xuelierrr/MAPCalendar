@@ -5,5 +5,5 @@
   "description": "Consultation calendar with supervision, custom activities, Vault operation-log sync, offline recovery and data backup/import.",
   "author": "YUTOj",
   "isDesktopOnly": false,
-  "version": "3.0.0"
+  "version": "3.0.1"
 }

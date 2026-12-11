@@ -38,9 +38,10 @@ python3 scripts/build.py --check
 
 ```sh
 node scripts/browser-smoke.mjs /tmp/map-calendar-smoke.html
+node scripts/browser-replicas.mjs /tmp/map-calendar-browser-replicas.html
 ```
 
-用 Chromium 打开生成的页面，顶层结果应显示 `PASS`。该验证使用实际生成包中的 HTML、真实 React 和注入的内存宿主，覆盖来源选择、迁移备份、并发版本展示及冲突解决；不连接真实 Obsidian Sync。
+用 Chromium 打开生成的页面，顶层结果应显示 `PASS`。该验证使用实际生成包中的 HTML、真实 React 和注入的内存宿主，覆盖来源选择、迁移备份、并发版本展示及冲突解决；不连接真实 Obsidian Sync。双界面验证另覆盖从 A 创建活动、B 接收并在真实表单编辑、A 收到修改的完整往返。
 
 ## 协议约定
 
@@ -52,7 +53,10 @@ node scripts/browser-smoke.mjs /tmp/map-calendar-smoke.html
 - 删除以操作记录保留，不删除历史文件。
 - 老 v3 操作没有 `datasetId`，仅在选定的旧初始化上下文中回放。多个旧初始化无法自动确定归属，需明确选择并保留备份。
 - 不把本地设备身份、队列和备份作为跨设备共享源。
-- 共享文件只写一次：先写隐藏临时文件，校验后改名。不要使用全量快照覆盖来“简化”同步。
+- 共享文件只写一次：先写隐藏临时文件并校验，生产环境通过公开 `Vault.create` 创建正式文件，通知应用识别文件变化。不要使用全量快照覆盖来“简化”同步。
+- 多初始化选择必须记录完整的内容选择，并采用确定的共同基准，避免各设备私自固定不同数据集。
+- 页面未确认命令各占一个本地存储键，确认只删除该命令；多命令迁移通过单个恢复计划保证中断后可续做。
+- 表单打开时暂缓远端数据展示，保存时先记录原编辑基准下的命令，再应用远端快照。
 - 所有宿主操作串行化；本地持久化失败时不返回保存成功。
 - 页面可能在远端读取或写入等待期间继续编辑；合并响应必须保留未确认命令。
 
@@ -60,4 +64,12 @@ node scripts/browser-smoke.mjs /tmp/map-calendar-smoke.html
 
 安装包仍是 `main.js`、`manifest.json`、`styles.css`。构建和 Git 推送均不会创建 Release。
 
-当前 manifest 保持 `3.0.0`。新版本号及正式发布应在完成 [设备验收](TESTING.md) 后单独处理。当前没有自动清理日志或压缩历史；新增这些功能前必须设计离线设备确认与依赖保留机制。
+当前版本为 `3.0.1`，兼容性映射位于 `versions.json`。验证范围与尚未执行的真实设备检查见 [验证记录](TESTING.md)。当前没有自动清理日志或压缩历史；新增这些功能前必须设计离线设备确认与依赖保留机制。
+
+安装包及校验文件可通过以下命令生成，输出目录必须明确指定：
+
+```sh
+python3 scripts/package-release.py --output /tmp/MAPcalender-3.0.1
+```
+
+归档包含 `map-calendar/` 下的三个插件文件、许可和说明文档。源代码与构建脚本以 GitHub 仓库为准；安装归档不包含开发源码。发布流程先上传草稿附件、核对内容及校验和，再发布。

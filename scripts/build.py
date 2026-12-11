@@ -2,6 +2,7 @@
 from pathlib import Path
 import argparse
 import base64
+import json
 
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--check', action='store_true', help='Fail if main.js differs from source; do not write files')
@@ -9,6 +10,10 @@ args = parser.parse_args()
 root = Path(__file__).resolve().parent.parent
 source = (root / 'src/plugin.js').read_text()
 html = (root / 'calendar.html').read_text()
+version = json.loads((root / 'manifest.json').read_text())['version']
+if html.count('__PLUGIN_VERSION__') != 1:
+    raise SystemExit('Expected one diagnostic version placeholder')
+html = html.replace('__PLUGIN_VERSION__', version)
 for name in ('sync-core', 'sync-service'):
     marker = f"require('./{name}')"
     if source.count(marker) != 1:

@@ -111,7 +111,15 @@ test('backup verification failure prevents migration',async()=>{
  await assert.rejects(s.migrate('current'),/备份校验失败/);assert.equal(s.state.selected,'');assert.equal(s.state.bootstraps.length,0);
 });
 test('commands from a previous dataset are kept out of the active dataset',async()=>{
- const {s,adapter}=await initialized();const previous=s.state.selected;adapter.files.set('MAPcalender/sync-v3/bootstrap/new.json',JSON.stringify(boot(empty(),'new')));await s.tick();await s.migrate('bootstrap:new');
+ const {s,adapter}=await initialized();const previous=s.state.selected;adapter.files.set('MAPcalender/sync-v3/bootstrap/new.json',JSON.stringify(boot(empty(),'0-new')));await s.tick();await s.migrate('bootstrap:0-new');
  await assert.rejects(s.commit({opId:'stale',datasetId:previous,parents:[],mutations:[{collection:'events',id:'e',value:{id:'e'}}]}),/数据集已切换/);
  assert.equal(s.snapshot().data.events.length,0);
+});
+test('ten thousand causal operations replay without quadratic ancestry storage',()=>{
+ const ops=[];for(let i=0;i<10000;i++)ops.push(edit('op-'+i,i?['op-'+(i-1)]:[],String(i)));
+ const result=core.reduce(boot(),ops.reverse());assert.equal(result.applied,10000);assert.equal(result.data.events[0].title,'9999');assert.equal(result.conflicts.length,0);
+});
+test('a missing-root chain of ten thousand operations waits without recursive stack overflow',()=>{
+ const ops=[];for(let i=0;i<10000;i++)ops.push(edit('op-'+i,[i?'op-'+(i-1):'missing'],String(i)));
+ const result=core.reduce(boot(),ops);assert.equal(result.pending.length,10000);assert.equal(result.applied,0);
 });

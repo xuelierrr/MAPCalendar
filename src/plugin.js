@@ -243,6 +243,8 @@ module.exports = class ConsultationCalendarPlugin extends Plugin {
       adapter: this.app.vault.adapter, folder: SYNC_V3_FOLDER,
       localFolder: this.getDir(), core: SyncCore,
       uuid: SyncCore.uuid,
+      ensureSharedFolder: folder => this.ensureFolder(folder),
+      publish: (path, content) => this.app.vault.create(path, content),
     });
     const refresh = () => {
       if (!this.syncRefreshPending) {

@@ -39,6 +39,16 @@ function diff(before, after) {
   for (const key of SINGLETONS) if (!equal((before || {})[key], after[key]) && after[key] !== undefined) mutations.push({ key, value: clone(after[key]) });
   return mutations;
 }
+function snapshotMutations(data, knownSnapshots) {
+  validateData(data);
+  const mutations = diff({}, data);
+  for (const collection of COLLECTIONS) {
+    const selected = new Set((data[collection] || []).map(item => item.id));
+    const known = new Set(knownSnapshots.flatMap(snapshot => (snapshot[collection] || []).map(item => item.id)));
+    for (const id of [...known].sort()) if (!selected.has(id)) mutations.push({ collection, id, deleted: true });
+  }
+  return mutations;
+}
 function validateMutation(m) {
   if (!m || typeof m !== 'object') throw new Error('Invalid mutation');
   if (m.key) {
@@ -48,18 +58,18 @@ function validateMutation(m) {
   return m;
 }
 function apply(data, mutations) {
-  const result = clone(data);
+  const result = clone(data), collections = new Map();
   for (const m of mutations) {
     validateMutation(m);
     if (m.key) result[m.key] = clone(m.value);
     else {
-      const list = result[m.collection] || (result[m.collection] = []);
-      const index = list.findIndex(x => x.id === m.id);
-      if (m.deleted) { if (index >= 0) list.splice(index, 1); }
-      else if (index >= 0) list[index] = clone(m.value);
-      else list.push(clone(m.value));
+      if (!collections.has(m.collection)) collections.set(m.collection, new Map((result[m.collection] || []).map(item => [item.id, item])));
+      const map = collections.get(m.collection);
+      if (m.deleted) map.delete(m.id);
+      else map.set(m.id, clone(m.value));
     }
   }
+  for (const [key, map] of collections) result[key] = [...map.values()];
   return result;
 }
 function validateOp(op) {
@@ -96,11 +106,21 @@ function reduce(bootstrap, input) {
     }
   }
   const ready = [...map.keys()].filter(id => indegree.get(id) === 0).sort();
-  const ordered = [], ancestors = new Map(), writers = new Map();
+  const ordered = [], appliedIds = new Set(), writers = new Map();
+  function descendsFrom(op, ancestor) {
+    const stack = [...op.parents], visited = new Set();
+    while (stack.length) {
+      const id = stack.pop();
+      if (id === ancestor) return true;
+      if (visited.has(id)) continue;
+      visited.add(id);
+      for (const parent of map.get(id)?.parents || []) stack.push(parent);
+    }
+    return false;
+  }
   while (ready.length) {
-    const id = ready.shift(), op = map.get(id), seen = new Set();
-    for (const p of op.parents) { seen.add(p); for (const a of ancestors.get(p) || []) seen.add(a); }
-    ancestors.set(id, seen);
+    const id = ready.shift(), op = map.get(id);
+    appliedIds.add(id);
     ordered.push(op);
     for (const child of children.get(id) || []) {
       indegree.set(child, indegree.get(child) - 1);
@@ -108,32 +128,39 @@ function reduce(bootstrap, input) {
     }
     for (const m of op.mutations) {
       const key = m.key || m.collection + ':' + m.id;
-      const previous = (writers.get(key) || []).filter(w => !seen.has(w.opId));
+      const previous = (writers.get(key) || []).filter(w => !descendsFrom(op, w.opId));
       previous.push({ opId: id, deviceId: op.deviceId || '', mutation: clone(m) });
       writers.set(key, previous);
     }
   }
-  const pending = [...map.keys()].filter(id => !ancestors.has(id)).sort();
+  const pending = [...map.keys()].filter(id => !appliedIds.has(id)).sort();
   // A dependency cycle is malformed, whereas missing parents can arrive later.
-  const visiting = new Set(), visited = new Set();
-  function checkCycle(id) {
-    if (visiting.has(id)) throw new Error('Operation dependency cycle');
-    if (visited.has(id) || !map.has(id)) return;
-    visiting.add(id);
-    for (const p of map.get(id).parents) checkCycle(p);
-    visiting.delete(id); visited.add(id);
+  const pendingIds = new Set(pending), degrees = new Map(), roots = [];
+  for (const id of pending) {
+    const degree = new Set(map.get(id).parents.filter(p => pendingIds.has(p))).size;
+    degrees.set(id, degree);
+    if (degree === 0) roots.push(id);
   }
-  for (const id of pending) checkCycle(id);
+  let checked = 0;
+  while (roots.length) {
+    const id = roots.pop(); checked++;
+    for (const child of children.get(id) || []) {
+      degrees.set(child, degrees.get(child) - 1);
+      if (degrees.get(child) === 0) roots.push(child);
+    }
+  }
+  if (checked !== pending.length) throw new Error('Operation dependency cycle');
   let data = clone(bootstrap.data);
-  const conflicts = [];
+  const conflicts = [], finalMutations = [];
   for (const [key, versions] of [...writers.entries()].sort(([a], [b]) => compare(a, b))) {
     // Keep a stable preview and retain every concurrent version for explicit resolution.
     versions.sort((a, b) => compare(a.opId, b.opId));
-    data = apply(data, [versions[versions.length - 1].mutation]);
+    finalMutations.push(versions[versions.length - 1].mutation);
     if (versions.length > 1 && !versions.every(v => equal(v.mutation, versions[0].mutation))) conflicts.push({ key, versions });
   }
+  data = apply(data, finalMutations);
   const parentIds = new Set(ordered.flatMap(op => op.parents));
   const heads = ordered.map(op => op.opId).filter(id => !parentIds.has(id)).sort();
   return { data, heads, conflicts, pending, applied: ordered.length, datasetId };
 }
-module.exports = { compare, uuid, COLLECTIONS, SINGLETONS, clone, canonical, equal, diff, apply, validateData, validateMutation, validateOp, reduce };
+module.exports = { compare, uuid, COLLECTIONS, SINGLETONS, clone, canonical, equal, diff, snapshotMutations, apply, validateData, validateMutation, validateOp, reduce };

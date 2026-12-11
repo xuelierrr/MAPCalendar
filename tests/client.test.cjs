@@ -1,4 +1,5 @@
 const {test}=require('node:test');const assert=require('node:assert/strict');
+const {MemoryStorage}=require('./helpers.cjs');
 const core=require('../src/sync-core');const {CalendarSyncClient}=require('../src/sync-client');
 const empty=()=>({cases:[],events:[]});
 const deferred=()=>{let resolve,reject;const promise=new Promise((a,b)=>{resolve=a;reject=b;});return {promise,resolve,reject};};
@@ -8,7 +9,7 @@ function fixture(overrides={}) {
  const snapshot=()=>({data:core.clone(server),heads:[...heads],datasetId:'seed',status:'saved',counts:{ops:count,bootstrap:1,conflicts:0},conflicts:[]});
  const bridge={calendarOpen:async()=>snapshot(),calendarStatus:async()=>snapshot(),calendarCommit:async command=>{commits.push(command);if(!receipts.has(command.opId)){server=core.apply(server,command.mutations);heads=[command.opId];receipts.add(command.opId);count++;}return snapshot();},...overrides};
  let displayed=empty(),status;
- const client=new CalendarSyncClient({bridge,core,data:empty(),normalize:x=>x,onData:x=>{displayed=x;},onStatus:x=>{status=x;},storage:{getItem:k=>values.get(k),setItem:(k,v)=>values.set(k,v)},key:'test',uuid:()=>`edit-${++id}`});
+ const client=new CalendarSyncClient({bridge,core,data:empty(),normalize:x=>x,onData:x=>{displayed=x;},onStatus:x=>{status=x;},storage:new MemoryStorage(values),key:'test',uuid:()=>`edit-${++id}`});
  return {client,bridge,values,commits,snapshot,setServer:data=>{server=data;},get data(){return displayed;},get status(){return status;}};
 }
 test('local edit during remote pull is rebased, never replaced',async()=>{
@@ -34,13 +35,13 @@ test('pending UI queue is restored after panel recreation',async()=>{
  const f=fixture();await f.client.start({data:empty()});f.bridge.calendarCommit=async()=>{throw Error('unavailable');};f.client.change({cases:[],events:[{id:'e'}]});await pause();f.client.stop();
  let recovered, server=empty();
  const snapshot=()=>({...f.snapshot(),data:server});
- const restored=new CalendarSyncClient({bridge:{calendarOpen:async()=>snapshot(),calendarStatus:async()=>snapshot(),calendarCommit:async command=>{server=core.apply(server,command.mutations);return snapshot();}},core,data:empty(),normalize:x=>x,onData:x=>{recovered=x;},onStatus:()=>{},storage:{getItem:k=>f.values.get(k),setItem:(k,v)=>f.values.set(k,v)},key:'test',uuid:()=> 'new'});
+ const restored=new CalendarSyncClient({bridge:{calendarOpen:async()=>snapshot(),calendarStatus:async()=>snapshot(),calendarCommit:async command=>{server=core.apply(server,command.mutations);return snapshot();}},core,data:empty(),normalize:x=>x,onData:x=>{recovered=x;},onStatus:()=>{},storage:new MemoryStorage(f.values),key:'test',uuid:()=> 'new'});
  await restored.start({data:empty()});assert.equal(restored.queue.length,0);
- assert.equal(recovered.events[0].id,'e');assert.equal(JSON.parse(f.values.get('test')).length,0);
+ assert.equal(recovered.events[0].id,'e');assert.equal([...f.values.keys()].filter(k=>k.startsWith('test:')).length,0);
 });
 test('malformed UI recovery queue is reported and not overwritten',async()=>{
  const f=fixture();f.values.set('bad','{');let status;
- const c=new CalendarSyncClient({bridge:f.bridge,core,data:empty(),normalize:x=>x,onData:()=>{},onStatus:x=>{status=x;},storage:{getItem:k=>f.values.get(k),setItem:(k,v)=>f.values.set(k,v)},key:'bad',uuid:()=> 'x'});
+ const c=new CalendarSyncClient({bridge:f.bridge,core,data:empty(),normalize:x=>x,onData:()=>{},onStatus:x=>{status=x;},storage:new MemoryStorage(f.values),key:'bad',uuid:()=> 'x'});
  await c.start({data:empty()});assert.equal(status.status,'writeError');assert.equal(f.values.get('bad'),'{');
 });
 test('error status is visible even when the host cannot produce a valid data snapshot',async()=>{
@@ -51,4 +52,41 @@ test('edits made during explicit source migration rebase onto the new dataset',a
  const work=f.client.action('calendarMigrate',{sourceId:'new'});await pause();f.client.change({cases:[],events:[{id:'local'}]});
  gate.resolve({...f.snapshot(),datasetId:'new',heads:['new-base'],data:{cases:[],events:[{id:'remote'}]}});await work;
  assert.equal(f.client.queue[0].datasetId,'new');assert.deepEqual(f.client.queue[0].parents,['new-base']);assert.deepEqual(f.data.events.map(e=>e.id).sort(),['local','remote']);
+});
+test('independent panels cannot erase each other’s unacknowledged edits',async()=>{
+ const f=fixture();await f.client.start({data:empty()});f.bridge.calendarCommit=async()=>{throw Error('bridge unavailable');};
+ const sharedStorage=new MemoryStorage(f.values);let restored;
+ const second=new CalendarSyncClient({bridge:f.bridge,core,data:empty(),normalize:x=>x,onData:()=>{},onStatus:()=>{},storage:sharedStorage,key:'test',uuid:()=> 'panel-B'});
+ await second.start({data:empty()});f.client.change({cases:[],events:[{id:'A'}]});second.change({cases:[],events:[{id:'B'}]});await pause();
+ assert.equal([...f.values.keys()].filter(k=>k.startsWith('test:')).length,2);
+ const third=new CalendarSyncClient({bridge:f.bridge,core,data:empty(),normalize:x=>x,onData:x=>{restored=x;},onStatus:()=>{},storage:sharedStorage,key:'test',uuid:()=> 'panel-C'});
+ await third.start({data:empty()});assert.equal(third.queue.length,2);assert.deepEqual(restored.events.map(e=>e.id).sort(),['A','B']);
+});
+test('acknowledging one panel command preserves another pending command',async()=>{
+ const f=fixture();await f.client.start({data:empty()});f.bridge.calendarCommit=async()=>{throw Error('bridge unavailable');};f.client.change({cases:[],events:[{id:'A'}]});await pause();
+ const other={opId:'other',datasetId:'seed',parents:[],mutations:[{collection:'events',id:'B',value:{id:'B'}}]};f.values.set('test:other',JSON.stringify(other));
+ f.bridge.calendarCommit=async command=>({...f.snapshot(),data:core.apply(empty(),command.mutations)});await f.client.pump();assert(f.values.has('test:other'));assert(!f.values.has('test:edit-1'));
+});
+test('aggregate queue upgrade keeps dependency order and removes only the old aggregate',async()=>{
+ const f=fixture();const a={opId:'z-parent',parents:[],mutations:[{collection:'events',id:'e',value:{id:'e',title:'old'}}]},b={opId:'a-child',parents:['z-parent'],mutations:[{collection:'events',id:'e',value:{id:'e',title:'new'}}]};
+ f.values.set('legacy',JSON.stringify([b,a]));const c=new CalendarSyncClient({bridge:f.bridge,core,data:empty(),normalize:x=>x,onData:()=>{},onStatus:()=>{},storage:new MemoryStorage(f.values),key:'legacy',uuid:()=> 'unused'});
+ assert.deepEqual(c.queue.map(x=>x.opId),['z-parent','a-child']);assert(!f.values.has('legacy'));assert(f.values.has('legacy:z-parent'));assert(f.values.has('legacy:a-child'));
+});
+test('an interrupted migration plan recovers every replacement before removing old commands',async()=>{
+ const values=new Map(),storage=new MemoryStorage(values),old={opId:'old',datasetId:'previous',parents:[],mutations:[{collection:'events',id:'e',value:{id:'e'}}]},replacement={...old,opId:'new',datasetId:'current',parents:['base']};
+ storage.setItem('queue:old',JSON.stringify(old));storage.setItem('queue:rebase:plan',JSON.stringify({originals:['old'],replacements:[replacement]}));
+ const f=fixture();const c=new CalendarSyncClient({bridge:f.bridge,core,data:empty(),normalize:x=>x,onData:()=>{},onStatus:()=>{},storage,key:'queue',uuid:()=> 'unused'});
+ assert.deepEqual(c.queue,[replacement]);assert(!values.has('queue:old'));assert(!values.has('queue:rebase:plan'));assert(values.has('queue:new'));
+});
+test('a crash after replacements were copied is safe to replay',async()=>{
+ const storage=new MemoryStorage(),replacement={opId:'new',datasetId:'current',parents:[],mutations:[{collection:'events',id:'e',value:{id:'e'}}]};storage.setItem('queue:new',JSON.stringify(replacement));storage.setItem('queue:rebase:plan',JSON.stringify({originals:['old'],replacements:[replacement]}));
+ const f=fixture();const c=new CalendarSyncClient({bridge:f.bridge,core,data:empty(),normalize:x=>x,onData:()=>{},onStatus:()=>{},storage,key:'queue',uuid:()=> 'unused'});assert.equal(c.queue.length,1);assert.equal(c.queue[0].opId,'new');
+});
+test('remote polling while a form is open preserves the edit base until the user saves',async()=>{
+ const f=fixture();await f.client.start({data:empty()});f.client.setPaused(true);f.setServer({cases:[],events:[{id:'remote'}]});f.bridge.calendarStatus=async()=>({...f.snapshot(),heads:['remote-head']});await f.client.pump();
+ assert.deepEqual(f.data.events,[]);assert.deepEqual(f.client.heads,[]);
+ f.client.change({cases:[],events:[{id:'local'}]});await pause();assert.deepEqual(f.commits[0].parents,[]);f.client.setPaused(false);assert(f.data.events.some(e=>e.id==='local'));
+});
+test('consecutive edits while remote display is paused retain their own causal dependency',async()=>{
+ const f=fixture();await f.client.start({data:empty()});f.client.setPaused(true);f.client.change({cases:[],events:[{id:'e',title:'first'}]});await pause();f.client.change({cases:[],events:[{id:'e',title:'second'}]});await pause();assert.deepEqual(f.commits[1].parents,[f.commits[0].opId]);
 });
