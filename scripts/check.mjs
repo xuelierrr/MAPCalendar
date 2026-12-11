@@ -1,6 +1,10 @@
 import fs from 'node:fs';
 import vm from 'node:vm';
 import assert from 'node:assert/strict';
+import {spawnSync} from 'node:child_process';
+const build=spawnSync('python3',['scripts/build.py','--check'],{stdio:'inherit'});
+if(build.error) throw build.error;
+assert.equal(build.status,0,'Generated bundle is stale');
 const source = fs.readFileSync('main.js', 'utf8');
 new vm.Script(source, {filename:'main.js'});
 const html = Buffer.from(source.match(/const CALENDAR_HTML_BASE64 = '([^']+)'/)[1], 'base64').toString();
@@ -9,5 +13,8 @@ for (const match of html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)) { ne
 assert(count >= 4);
 assert(!/<script\b[^>]*\bsrc=/i.test(html), 'External script');
 assert(!html.includes('<!-- SYNC_CLIENT -->'));
+assert(!html.includes('<!-- SYNC_CORE -->'));
+assert(html.includes('class CalendarSyncClient'));
+assert(!source.includes("require('./sync-"));
 assert(!fs.readFileSync('styles.css','utf8').includes('!important'));
 console.log(`Bundle and ${count} embedded scripts parse successfully.`);

@@ -2,7 +2,7 @@
   "id": "map-calendar",
   "name": "MAPcalender",
   "minAppVersion": "1.4.0",
-  "description": "MAPcalender consultation calendar with supervision, custom activities, event colors, iOS entry, shared sync and data backup/import.",
+  "description": "Consultation calendar with supervision, custom activities, Vault operation-log sync, offline recovery and data backup/import.",
   "author": "YUTOj",
   "isDesktopOnly": false,
   "version": "3.0.0"

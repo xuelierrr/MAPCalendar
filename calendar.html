@@ -446,7 +446,6 @@ window.__ModuleLoader__.load({
     const PANEL_ID = 'consultation-schedule';
     const STORAGE_KEY = 'dsh.consultation-schedule.v2';
     const LEGACY_STORAGE_KEY = 'dsh.consultation-schedule.v1';
-    const PLUGIN_SEED_HASH_KEY = 'dsh.consultation-schedule.pluginSeedHash';
     const DEFAULT_SETTINGS = { minHours: 5, maxHours: 10 };
     const MAX_OCCURRENCES = 260;
     const DEFAULT_REPEAT_WEEKS = 12;
@@ -936,27 +935,19 @@ window.__ModuleLoader__.load({
       'export.downloaded': '数据文件已开始下载。',
       'export.failed': '导出失败，请重试。',
       'export.downloadFailed': '浏览器下载失败，请重试。',
-      'sync.applied': '已从同步文件更新日历数据。',
       'sync.v3Title': '同步 v3（操作日志）',
       'sync.v3Status.init': '正在初始化同步状态…',
-      'sync.v3Status.waiting': '等待同步文件到达；如果这是首台设备，请点“迁移到同步 v3”。',
       'sync.v3Status.migrating': '正在写入初始化文件…',
       'sync.v3Status.reading': '正在检查本地同步目录…',
       'sync.v3Status.ready': '已应用本地同步目录中的操作；跨设备传输由 Obsidian Sync 负责。',
       'sync.v3Status.saving': '正在保存本地操作…',
       'sync.v3Status.saved': '已保存到本地；等待 Obsidian Sync 传输。',
-      'sync.v3Status.error': '读取或解析失败，请检查同步目录。',
-      'sync.v3Status.writeError': '写入失败，操作已保留待重试。',
       'sync.v3Status.off': '未启用。',
       'sync.v3Unsupported': '当前环境没有 v3 文件桥接（独立版/浏览器不参与 Obsidian Sync）。',
       'sync.v3Counts': '操作文件 {ops}；初始化文件 {bootstrap}；冲突 {conflicts}',
-      'sync.v3ConflictHint': '检测到 {count} 项并发修改冲突，已保留双方操作，请先导出诊断并核对。',
-      'sync.v3Migrate': '迁移到同步 v3',
-      'sync.v3Check': '检查本地同步目录',
+      'sync.v3Check': '检查同步',
       'sync.v3Diagnostics': '导出脱敏诊断',
-      'sync.v3Migrated': '已写入 v3 初始化文件；其他设备升级后可接收。',
       'sync.v3Applied': '已应用 {count} 项同步操作。',
-      'sync.configureHint': 'Windows 版：请在菜单“同步 → 选择同步文件夹”中选择 Obsidian Vault 里的 MAPcalender 文件夹。',
       'event.noShow': '爽约',
       'event.cancelled': '取消',
       'day.skippedCount': '{count} 次未进行',
@@ -1094,6 +1085,29 @@ window.__ModuleLoader__.load({
       'common.nextDay': '次日',
       'common.hoursShort': 'h',
       'format.locale': 'zh-CN',
+      "sync.v3Status.dependencies": "等待其他设备的前置修改到达；已保存本地数据。",
+      "sync.v3Status.waiting": "需要选择数据来源或等待同步文件到达。",
+      "sync.v3Status.error": "读取或传输失败；原始文件与本地修改仍保留，请查看下方错误。",
+      "sync.v3Status.writeError": "本地修改尚未确认保存；请保持面板打开并检查错误。",
+      "sync.setup": "每台设备请开启 Obsidian Sync → 同步所有其他类型，并确认 MAPcalender 文件夹未被排除。",
+      "sync.pending": "待保存或传输：{count} 项。已写入文件不表示云端已完成传输，请查看 Obsidian Sync 状态。",
+      "sync.chooseSource": "选择初始化或迁移的数据来源",
+      "sync.sourceHint": "所选来源将作为完整数据。其他来源不会自动合并；迁移前会在插件 sync-backups 目录保存所有候选数据与日志。请先核对数量并导出需要保留的备份。",
+      "sync.sourceCounts": "个案 {cases}；日程 {events}",
+      "sync.useSource": "备份并使用所选来源",
+      "sync.confirmSource": "使用所选来源作为完整数据？其他来源保留在迁移备份中，不会自动合并。",
+      "sync.conflictRecord": "并发修改",
+      "sync.conflictHint": "以下版本都保留在操作日志中。选择一个版本或编辑合并；解决结果会同步到其他设备。",
+      "sync.device": "设备",
+      "sync.chooseVersion": "使用此版本",
+      "sync.mergeVersion": "编辑合并",
+      "sync.editMerge": "编辑合并后的修改（JSON）。请保留记录标识；取消不会更改数据。",
+      "sync.resolved": "冲突处理结果已保存本地，等待同步传输。",
+      "sync.migrationSaved": "迁移已保存。迁移前备份：{path}",
+      "sync.notice": "同步需要处理，请进入设置 → 数据查看状态。",
+      "sync.recoveredJournal": "已从备用本地日志恢复，请导出备份并核对最近修改",
+      "sync.exportSource": "导出该来源 data.json",
+      "sync.openSettings": "打开设置",
     };
 
     const en = {
@@ -1522,27 +1536,19 @@ window.__ModuleLoader__.load({
       'export.downloaded': 'The data file download has started.',
       'export.failed': 'Export failed. Please try again.',
       'export.downloadFailed': 'Browser download failed. Please try again.',
-      'sync.applied': 'Calendar data was updated from the sync file.',
       'sync.v3Title': 'Sync v3 (operation log)',
       'sync.v3Status.init': 'Initializing sync state…',
-      'sync.v3Status.waiting': 'Waiting for sync files; on the first device, choose Migrate to Sync v3.',
       'sync.v3Status.migrating': 'Writing bootstrap file…',
       'sync.v3Status.reading': 'Checking the local sync folder…',
       'sync.v3Status.ready': 'Applied operations found in the local sync folder; Obsidian Sync handles transport.',
       'sync.v3Status.saving': 'Saving the local operation…',
       'sync.v3Status.saved': 'Saved locally; waiting for Obsidian Sync to transport it.',
-      'sync.v3Status.error': 'Read or parse failed. Check the sync folder.',
-      'sync.v3Status.writeError': 'Write failed; the operation is retained for retry.',
       'sync.v3Status.off': 'Off.',
       'sync.v3Unsupported': 'This environment has no v3 file bridge (standalone/browser does not participate in Obsidian Sync).',
       'sync.v3Counts': 'Ops {ops}; bootstrap {bootstrap}; conflicts {conflicts}',
-      'sync.v3ConflictHint': '{count} concurrent-change conflicts were retained. Export diagnostics and review them before resolving.',
-      'sync.v3Migrate': 'Migrate to Sync v3',
-      'sync.v3Check': 'Check local sync folder',
+      'sync.v3Check': 'Check sync',
       'sync.v3Diagnostics': 'Export redacted diagnostics',
-      'sync.v3Migrated': 'Bootstrap written; other upgraded devices can receive it.',
       'sync.v3Applied': 'Applied {count} sync operations.',
-      'sync.configureHint': 'Windows: choose “Sync → Select sync folder” and pick the MAPcalender folder inside your Obsidian vault.',
       'event.noShow': 'No-show',
       'event.cancelled': 'Cancelled',
       'day.skippedCount': '{count} not held',
@@ -1680,6 +1686,29 @@ window.__ModuleLoader__.load({
       'common.nextDay': 'next day ',
       'common.hoursShort': 'h',
       'format.locale': 'en-US',
+      "sync.v3Status.dependencies": "Waiting for prerequisite edits from other devices. Local data is retained.",
+      "sync.v3Status.waiting": "Choose a data source or wait for sync files.",
+      "sync.v3Status.error": "Read or transport failed. Original files and local edits are retained. Review the errors below.",
+      "sync.v3Status.writeError": "Local edits have not been acknowledged. Keep the panel open and review the error.",
+      "sync.setup": "On every device, enable Obsidian Sync → Sync all other types and include the MAPcalender folder.",
+      "sync.pending": "Pending saves or transfers: {count}. A local file write does not confirm cloud delivery; check Obsidian Sync.",
+      "sync.chooseSource": "Choose initialization or migration source",
+      "sync.sourceHint": "The selected source becomes the complete dataset. Other sources are not merged automatically. All candidates and journals are backed up in the plugin sync-backups folder before migration. Review counts and export any backups you need.",
+      "sync.sourceCounts": "Cases {cases}; events {events}",
+      "sync.useSource": "Back up and use selected source",
+      "sync.confirmSource": "Use this source as the complete dataset? Other sources are retained in the migration backup and are not merged automatically.",
+      "sync.conflictRecord": "Concurrent edit",
+      "sync.conflictHint": "All versions are retained in the operation log. Choose a version or edit a merge. The resolution will sync to other devices.",
+      "sync.device": "Device",
+      "sync.chooseVersion": "Use this version",
+      "sync.mergeVersion": "Edit merge",
+      "sync.editMerge": "Edit the merged mutation as JSON. Keep the record identity. Cancel leaves the data unchanged.",
+      "sync.resolved": "Resolution saved locally; waiting for sync transport.",
+      "sync.migrationSaved": "Migration saved. Pre-migration backup: {path}",
+      "sync.notice": "Sync needs attention. Open Settings → Data to review.",
+      "sync.recoveredJournal": "Recovered from the alternate local journal. Export a backup and review recent changes",
+      "sync.exportSource": "Export source data.json",
+      "sync.openSettings": "Open settings",
     };
 
     const CSS = `
@@ -4978,27 +5007,17 @@ window.__ModuleLoader__.load({
 
     function loadData() {
       try {
-        const pluginSeed = window.__MAPCALENDER_INITIAL_DATA__;
-        const pluginSeedHash = window.__MAPCALENDER_INITIAL_HASH__ || '';
-        if (pluginSeed && pluginSeedHash) {
-          const importedHash = window.localStorage.getItem(PLUGIN_SEED_HASH_KEY);
-          if (importedHash !== pluginSeedHash) {
-            const seeded = normalizeStored(pluginSeed);
-            saveData(seeded);
-            window.localStorage.setItem(PLUGIN_SEED_HASH_KEY, pluginSeedHash);
-            return seeded;
-          }
-        }
         const current = window.localStorage.getItem(STORAGE_KEY);
         if (current) {
           try {
+            window.__MAPCALENDER_HAS_LOCAL__ = true;
             return normalizeStored(JSON.parse(current));
           } catch (_error) {
             // Fall through to the legacy key before giving up.
           }
         }
         const legacy = window.localStorage.getItem(LEGACY_STORAGE_KEY);
-        if (legacy) return normalizeStored(JSON.parse(legacy));
+        if (legacy) { window.__MAPCALENDER_HAS_LOCAL__ = true; return normalizeStored(JSON.parse(legacy)); }
         return createDefaultData();
       } catch (_error) {
         return createDefaultData();
@@ -5016,17 +5035,6 @@ window.__ModuleLoader__.load({
         return true;
       } catch (_error) {
         return false;
-      }
-    }
-
-    function backupBeforeSync(data) {
-      try {
-        window.localStorage.setItem(
-          'dsh.consultation-schedule.syncBackup',
-          JSON.stringify({ at: new Date().toISOString(), data }),
-        );
-      } catch (_error) {
-        // A local backup is best-effort; sync must not be blocked by quota.
       }
     }
 
@@ -6284,20 +6292,6 @@ window.__ModuleLoader__.load({
       };
     }
 
-    function syncDeviceId() {
-      const key = 'dsh.consultation-schedule.syncDevice';
-      try {
-        let id = window.localStorage.getItem(key);
-        if (!id) {
-          id = `device-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
-          window.localStorage.setItem(key, id);
-        }
-        return id;
-      } catch (_error) {
-        return 'device';
-      }
-    }
-
     function buildBackupBundle(data, now) {
       const when = now || new Date();
       const datePart = dateKey(when);
@@ -6339,149 +6333,23 @@ window.__ModuleLoader__.load({
         '',
         '  如果插件文件夹叫 `MAPcalendar`，则放到 `MAPcalendar/data.json`。',
         '- 替换原来的 `data.json` / replace the original file.',
-        '- 重新加载插件或重启 Obsidian。插件会检测 data.json 变化并自动导入。',
-        '- 也可以在日历中：设置 → 数据 → **导入 data.json**，手动选择该文件。',
+        '- 插件 data.json 仅作为首次迁移候选来源，不再覆盖已建立的同步日志。',
+        '- Plugin data.json is only an initial migration candidate; it does not overwrite an existing journal.',
+        '- 恢复备份请使用：设置 → 数据 → **导入 data.json**。恢复内容会同步到其他设备。',
+        '- Restore through Settings → Data → Import data.json. Restored data will sync to other devices.',
         '',
         'Windows 独立版 / Windows app:',
         '',
         '- 打开 设置 → 数据 → 导入 data.json，选择本文件夹里的 `data.json`。',
         '',
-        '## ⚠️ 不可撤销警告 / Irreversible warning',
+        '## 恢复说明 / Restore notes',
         '',
-        '- 导入或替换会覆盖当前的日程、个案、循环和设置，且不可撤销。',
+        '- 导入会替换当前日程、个案、循环和设置，并生成同步修改。请先导出当前数据。',
         '- 请在操作前自行确认已有备份。',
-        '- Importing or replacing overwrites all current schedules, cases, recurring plans and settings. This cannot be undone.',
+        '- Importing replaces current schedules, cases, recurring plans and settings and creates synced edits. Export current data first.',
         '',
       ].join('\n');
       return { folderName, dataContent, noteContent, noteName: '数据说明 Data Notes.md', counts: { cases, series, events, periods } };
-    }
-
-    const SYNC_V3_COLLECTIONS = [
-      'cases',
-      'events',
-      'series',
-      'supervisionEvents',
-      'supervisionSeries',
-      'customEvents',
-      'customSeries',
-    ];
-    const SYNC_V3_SINGLETONS = [
-      'settings',
-      'noteSettings',
-      'supervisionSettings',
-      'customSettings',
-      'semesterSettings',
-      'preferences',
-      'callTemplates',
-    ];
-
-    function syncV3Uuid() {
-      try {
-        if (window.crypto && typeof window.crypto.randomUUID === 'function') return window.crypto.randomUUID();
-      } catch (_error) {
-        // Fall back to time plus random bytes.
-      }
-      return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`;
-    }
-
-    function syncV3Diff(previous, next) {
-      const mutations = [];
-      const before = previous || {};
-      const after = next || {};
-      for (const collection of SYNC_V3_COLLECTIONS) {
-        const oldMap = new Map((before[collection] || []).map((item) => [item.id, item]));
-        const newMap = new Map((after[collection] || []).map((item) => [item.id, item]));
-        for (const [id, value] of newMap) {
-          if (JSON.stringify(oldMap.get(id)) !== JSON.stringify(value)) {
-            mutations.push({ collection, id, value });
-          }
-        }
-        for (const id of oldMap.keys()) {
-          if (!newMap.has(id)) mutations.push({ collection, id, deleted: true });
-        }
-      }
-      for (const key of SYNC_V3_SINGLETONS) {
-        if (JSON.stringify(before[key]) !== JSON.stringify(after[key])) {
-          mutations.push({ key, value: after[key] });
-        }
-      }
-      return mutations;
-    }
-
-    function syncV3ApplyMutation(data, mutation) {
-      if (mutation.key) {
-        data[mutation.key] = mutation.value;
-        return;
-      }
-      if (!Array.isArray(data[mutation.collection])) data[mutation.collection] = [];
-      const list = data[mutation.collection];
-      const index = list.findIndex((item) => item.id === mutation.id);
-      if (mutation.deleted) {
-        if (index >= 0) list.splice(index, 1);
-        return;
-      }
-      if (index >= 0) list[index] = mutation.value;
-      else list.push(mutation.value);
-    }
-
-    function syncV3Reduce(bootstrap, ops, baseData) {
-      const opMap = new Map();
-      const conflicts = [];
-      for (const op of ops) {
-        if (!op || op.protocolVersion !== 3 || !op.opId) continue;
-        const existing = opMap.get(op.opId);
-        if (existing && JSON.stringify(existing) !== JSON.stringify(op)) {
-          conflicts.push({ key: `op:${op.opId}`, opIds: [op.opId], reason: 'same-id-different-content' });
-          continue;
-        }
-        opMap.set(op.opId, op);
-      }
-      const list = Array.from(opMap.values()).sort((a, b) =>
-        String(a.createdAt || '').localeCompare(String(b.createdAt || '')) || a.opId.localeCompare(b.opId),
-      );
-      const ancestry = new Map();
-      function ancestors(opId, seen) {
-        if (ancestry.has(opId)) return ancestry.get(opId);
-        const set = new Set();
-        const op = opMap.get(opId);
-        if (op && !seen.has(opId)) {
-          seen.add(opId);
-          for (const parent of op.parents || []) {
-            set.add(parent);
-            for (const item of ancestors(parent, seen)) set.add(item);
-          }
-        }
-        ancestry.set(opId, set);
-        return set;
-      }
-      const data = normalizeStored(bootstrap && bootstrap.data ? bootstrap.data : baseData || createDefaultData());
-      const writers = new Map();
-      for (const op of list) {
-        for (const mutation of op.mutations || []) {
-          const key = mutation.key ? mutation.key : `${mutation.collection}:${mutation.id}`;
-          const previous = writers.get(key);
-          if (previous && previous.opId !== op.opId) {
-            const related = ancestors(op.opId, new Set()).has(previous.opId) ||
-              ancestors(previous.opId, new Set()).has(op.opId);
-            if (!related) {
-              conflicts.push({ key, opIds: [previous.opId, op.opId], reason: 'concurrent-entity-change' });
-            }
-          }
-          writers.set(key, { opId: op.opId, deviceId: op.deviceId });
-          syncV3ApplyMutation(data, mutation);
-        }
-      }
-      return { data, conflicts, applied: list.length, ops: list };
-    }
-
-    function buildSyncPayload(data, updatedAt) {
-      return {
-        format: 'consultation-schedule-sync',
-        schemaVersion: 2,
-        updatedAt: updatedAt || new Date().toISOString(),
-        deviceId: syncDeviceId(),
-        data,
-      };
     }
 
     function buildExportPayload(data, exportedAt) {
@@ -8160,7 +8028,57 @@ window.__ModuleLoader__.load({
       );
     }
 
-    function SettingsPage({ data, onBack, onSave, onClear, onExport, onImport, onSaveTemplates, preferences, onSavePreferences, onPreviewConfetti, onDeleteSupervision, onDeleteAllSupervisions, onDeleteRecords, v3Available, syncV3Status, syncV3Counts, syncV3Conflicts, onMigrateSyncV3, onCheckSyncV3, onExportSyncDiagnostics, t }) {
+    function SyncReviewPanel({ info, available, onMigrate, onCheck, onExport, onResolve, onPreview, t }) {
+      const [source, setSource] = React.useState('');
+      const [busy, setBusy] = React.useState(false);
+      const run = async work => {
+        if (busy) return;
+        setBusy(true);
+        try { await work(); } finally { setBusy(false); }
+      };
+      const sources = info.sources || [];
+      return h('div', { className: 'cs-syncv3' },
+        h('h3', { className: 'cs-subtitle-title' }, t('sync.v3Title')),
+        h('p', { className: 'cs-section__hint', role: 'status' }, available ? t(`sync.v3Status.${info.status || 'init'}`) : t('sync.v3Unsupported')),
+        available ? h(React.Fragment, null,
+          h('p', { className: 'cs-section__hint' }, t('sync.setup')),
+          h('p', { className: 'cs-section__hint' }, t('sync.v3Counts', info.counts || {ops:0,bootstrap:0,conflicts:0})),
+          h('p', { className: 'cs-section__hint' }, t('sync.pending', { count: (info.pendingWrites || 0) + (info.pendingClient || 0) })),
+          info.clientError ? h('p', { className: 'cs-alert', role: 'alert' }, info.clientError) : null,
+          ...(info.warnings || []).map((warning, index) => h('p', { className: 'cs-section__hint', key: 'warning-' + index }, t('sync.recoveredJournal') + ': ' + warning.path)),
+          ...(info.errors || []).map((error, index) => h('p', { className: 'cs-alert', key: 'error-' + index }, error.path + ': ' + error.error)),
+          info.needsChoice ? h('fieldset', { disabled: busy },
+            h('legend', null, t('sync.chooseSource')),
+            h('p', { className: 'cs-section__hint' }, t('sync.sourceHint')),
+            ...sources.map(item => h('label', { className: 'cs-section__hint', key: item.id, style: { display: 'block', margin: '10px 0' } },
+              h('input', { type: 'radio', name: 'sync-source', value: item.id, checked: source === item.id, onChange: () => setSource(item.id) }),
+              item.label,
+              h('span', null, ' — ' + t('sync.sourceCounts', { cases: item.counts.cases, events: item.counts.events + item.counts.supervisionEvents + item.counts.customEvents })),
+              h('button', { type: 'button', className: 'cs-btn', disabled: busy, onClick: event => { event.preventDefault(); void run(() => onPreview(item.id)); } }, t('sync.exportSource')),
+            )),
+            h('button', { type: 'button', className: 'cs-btn cs-btn--accent', disabled: !sources.some(s => s.id === source), onClick: () => {
+              if (window.confirm(t('sync.confirmSource'))) void run(() => onMigrate(source));
+            } }, t('sync.useSource')),
+          ) : null,
+          ...(info.conflicts || []).map(conflict => h('details', { key: conflict.key, style: { marginTop: '12px' } },
+            h('summary', null, t('sync.conflictRecord') + ': ' + conflict.key),
+            h('p', { className: 'cs-section__hint' }, t('sync.conflictHint')),
+            ...conflict.versions.map(version => h('div', { key: version.opId },
+              h('p', { className: 'cs-section__hint' }, t('sync.device') + ': ' + version.deviceId),
+              h('pre', { style: { whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', maxHeight: '220px', overflow: 'auto' } }, JSON.stringify(version.mutation.deleted ? { deleted: true } : version.mutation.value, null, 2)),
+              h('button', { type: 'button', className: 'cs-btn', disabled: busy, onClick: () => void run(() => onResolve(conflict, version, false)) }, t('sync.chooseVersion')),
+              h('button', { type: 'button', className: 'cs-btn', disabled: busy, onClick: () => void run(() => onResolve(conflict, version, true)) }, t('sync.mergeVersion')),
+            )),
+          )),
+          h('div', { className: 'cs-dataactions' },
+            h('button', { type: 'button', className: 'cs-btn', disabled: busy, onClick: () => void run(onCheck) }, t('sync.v3Check')),
+            h('button', { type: 'button', className: 'cs-btn', onClick: onExport }, t('sync.v3Diagnostics')),
+          ),
+        ) : null,
+      );
+    }
+
+    function SettingsPage({ data, onBack, onSave, onClear, onExport, onImport, onSaveTemplates, preferences, onSavePreferences, onPreviewConfetti, onDeleteSupervision, onDeleteAllSupervisions, onDeleteRecords, v3Available, syncV3Status, syncV3Counts, syncV3Conflicts, onMigrateSyncV3, onCheckSyncV3, onExportSyncDiagnostics, syncInfo, onResolveSyncConflict, onPreviewSyncSource, t }) {
       const [periods, setPeriods] = React.useState(() =>
         data.settings.periods.map((period) => ({
           ...period,
@@ -9249,31 +9167,7 @@ window.__ModuleLoader__.load({
                 ),
           ),
           h('p', { className: 'cs-section__hint' }, t('settings.exportHint')),
-          h(
-            'div',
-            { className: 'cs-syncv3' },
-            h('h3', { className: 'cs-subtitle-title' }, t('sync.v3Title')),
-            h('p', { className: 'cs-section__hint' }, v3Available ? t(`sync.v3Status.${syncV3Status || 'init'}`) : t('sync.v3Unsupported')),
-            v3Available
-              ? h(
-                  React.Fragment,
-                  null,
-                  h('p', { className: 'cs-section__hint' }, t('sync.v3Counts', { ops: syncV3Counts.ops, bootstrap: syncV3Counts.bootstrap, conflicts: syncV3Counts.conflicts })),
-                  syncV3Conflicts.length > 0
-                    ? h('p', { className: 'cs-section__hint' }, t('sync.v3ConflictHint', { count: syncV3Conflicts.length }))
-                    : null,
-                  h(
-                    'div',
-                    { className: 'cs-dataactions' },
-                    syncV3Status === 'waiting' || syncV3Status === 'init'
-                      ? h('button', { type: 'button', className: 'cs-btn cs-btn--accent', onClick: onMigrateSyncV3 }, t('sync.v3Migrate'))
-                      : null,
-                    h('button', { type: 'button', className: 'cs-btn', onClick: onCheckSyncV3 }, t('sync.v3Check')),
-                    h('button', { type: 'button', className: 'cs-btn', onClick: onExportSyncDiagnostics }, t('sync.v3Diagnostics')),
-                  ),
-                )
-              : null,
-          ),
+          h(SyncReviewPanel, { info: syncInfo, available: v3Available, onMigrate: onMigrateSyncV3, onCheck: onCheckSyncV3, onExport: onExportSyncDiagnostics, onResolve: onResolveSyncConflict, onPreview: onPreviewSyncSource, t }),
         ),
         h(
           'div',
@@ -11056,44 +10950,12 @@ window.__ModuleLoader__.load({
       const [flash, setFlash] = React.useState(null);
       const [confettiBurst, setConfettiBurst] = React.useState(0);
       const confettiTimer = React.useRef(null);
-      const v3Available = Boolean(
-        props.noteBridge &&
-          typeof props.noteBridge.syncV3Read === 'function' &&
-          typeof props.noteBridge.syncV3Write === 'function' &&
-          typeof props.noteBridge.syncV3Migrate === 'function',
-      );
-      const syncAvailable = !v3Available && Boolean(
-        props.noteBridge &&
-          typeof props.noteBridge.syncLoad === 'function' &&
-          typeof props.noteBridge.syncSave === 'function',
-      );
-      const [syncReady, setSyncReady] = React.useState(!syncAvailable);
-      const [syncV3Status, setSyncV3Status] = React.useState(v3Available ? 'init' : 'off');
-      const [syncV3Counts, setSyncV3Counts] = React.useState({ ops: 0, bootstrap: 0, conflicts: 0 });
-      const [syncV3Conflicts, setSyncV3Conflicts] = React.useState([]);
-      const [syncV3Tick, setSyncV3Tick] = React.useState(0);
-      const syncV3Ref = React.useRef({
-        ready: false,
-        applying: false,
-        lastOpId: '',
-        lastSynced: null,
-        ops: [],
-        timer: null,
-      });
-      const dataRef = React.useRef(data);
-      dataRef.current = data;
-      const syncLastHash = React.useRef('');
-      const syncLocalAt = React.useRef(
-        (() => {
-          try {
-            return window.localStorage.getItem('dsh.consultation-schedule.syncAt') || '';
-          } catch (_error) {
-            return '';
-          }
-        })(),
-      );
-      const syncWriteTimer = React.useRef(null);
-      const syncHintShown = React.useRef(false);
+      const v3Available = Boolean(props.noteBridge && props.noteBridge.calendarOpen);
+      const [syncInfo, setSyncInfo] = React.useState({ status: v3Available ? 'init' : 'off', counts: { ops: 0, bootstrap: 0, conflicts: 0 }, conflicts: [], sources: [], errors: [] });
+      const syncClient = React.useRef(null);
+      const syncV3Status = syncInfo.status;
+      const syncV3Counts = syncInfo.counts || { ops: 0, bootstrap: 0, conflicts: 0 };
+      const syncV3Conflicts = syncInfo.conflicts || [];
       const [storageFailed, setStorageFailed] = React.useState(false);
       const [layoutWidths, setLayoutWidths] = React.useState(readLayoutWidths);
       const layoutRef = React.useRef(null);
@@ -11147,8 +11009,7 @@ window.__ModuleLoader__.load({
       }, [layoutWidths]);
 
       React.useEffect(() => {
-        const ok = saveData(data);
-        setStorageFailed(!ok);
+        if (!v3Available) setStorageFailed(!saveData(data));
       }, [data]);
 
       React.useEffect(() => {
@@ -11159,235 +11020,41 @@ window.__ModuleLoader__.load({
 
       React.useEffect(() => {
         if (!v3Available) return;
-        let cancelled = false;
-        async function pull() {
-          if (cancelled || syncV3Ref.current.applying) return;
-          try {
-            const result = await props.noteBridge.syncV3Read();
-            if (cancelled) return;
-            const files = (result && result.files) || [];
-            const bootstraps = files
-              .filter((item) => item.kind === 'bootstrap')
-              .map((item) => ({ ...item, parsed: JSON.parse(item.content) }))
-              .sort((a, b) => String(a.parsed.createdAt || '').localeCompare(String(b.parsed.createdAt || '')));
-            const ops = files
-              .filter((item) => item.kind === 'op')
-              .map((item) => JSON.parse(item.content));
-            if (bootstraps.length === 0 && ops.length === 0) {
-              syncV3Ref.current.ready = false;
-              setSyncV3Status('waiting');
-              setSyncV3Counts({ ops: 0, bootstrap: 0, conflicts: 0 });
-              return;
-            }
-            const reduced = syncV3Reduce(bootstraps[bootstraps.length - 1] || null, ops, dataRef.current);
-            syncV3Ref.current.lastSynced = reduced.data;
-            syncV3Ref.current.ops = reduced.ops;
-            syncV3Ref.current.lastOpId = reduced.ops.length ? reduced.ops[reduced.ops.length - 1].opId : '';
-            syncV3Ref.current.ready = true;
-            setSyncV3Conflicts(reduced.conflicts);
-            setSyncV3Counts({
-              ops: ops.length,
-              bootstrap: bootstraps.length,
-              conflicts: reduced.conflicts.length,
-            });
-            if (JSON.stringify(reduced.data) !== JSON.stringify(dataRef.current)) {
-              syncV3Ref.current.applying = true;
-              setData(reduced.data);
-              setTimeout(() => {
-                syncV3Ref.current.applying = false;
-              }, 0);
-              showFlash(t('sync.v3Applied', { count: reduced.applied }));
-            }
-            setSyncV3Status('ready');
-          } catch (error) {
-            console.warn('MAPcalender sync-v3 read failed', error);
-            if (!cancelled) setSyncV3Status('error');
-          }
+        let queuedOp = null;
+        try {
+          const queued = window.localStorage.getItem('dsh.consultation-schedule.sync-v3-queue');
+          if (queued) queuedOp = JSON.parse(queued).op;
+        } catch (error) {
+          setSyncInfo(previous => ({ ...previous, status: 'error', clientError: String(error) }));
+          return;
         }
-        pull();
-        const timer = setInterval(pull, 7000);
-        syncV3Ref.current.timer = timer;
+        const client = new window.CalendarSyncClient({
+          bridge: props.noteBridge, core: window.MapCalendarSyncCore, data,
+          normalize: normalizeStored, onData: setData, onStatus: setSyncInfo,
+          storage: window.localStorage,
+          key: 'map-calendar:pending:' + window.__MAPCALENDER_SYNC_KEY__,
+          uuid: window.MapCalendarSyncCore.uuid,
+        });
+        syncClient.current = client;
+        void client.start({ data, hasLocal: Boolean(window.__MAPCALENDER_HAS_LOCAL__), queuedOp });
+        const timer = setInterval(() => client.pump(), 7000);
+        const refresh = () => { if (!document.hidden) void client.pump(); };
+        window.addEventListener('focus', refresh);
+        document.addEventListener('visibilitychange', refresh);
         return () => {
-          cancelled = true;
-          clearInterval(timer);
+          client.stop(); clearInterval(timer);
+          window.removeEventListener('focus', refresh);
+          document.removeEventListener('visibilitychange', refresh);
         };
       }, [v3Available]);
 
-      React.useEffect(() => {
-        if (!v3Available || !syncV3Ref.current.ready || syncV3Ref.current.applying) return;
-        if (syncV3Ref.current.writing) return;
-        const current = dataRef.current;
-        const mutations = syncV3Diff(syncV3Ref.current.lastSynced, current);
-        if (mutations.length === 0) return;
-        syncV3Ref.current.writing = true;
-        (async () => {
-          const op = {
-            protocolVersion: 3,
-            opId: syncV3Uuid(),
-            deviceId: syncDeviceId(),
-            parents: syncV3Ref.current.lastOpId ? [syncV3Ref.current.lastOpId] : [],
-            createdAt: new Date().toISOString(),
-            mutations,
-          };
-          try {
-            window.localStorage.setItem('dsh.consultation-schedule.sync-v3-queue', JSON.stringify({ op }));
-          } catch (_error) {
-            // Queue persistence is best effort; the write below still runs.
-          }
-          setSyncV3Status('saving');
-          try {
-            await props.noteBridge.syncV3Write({ op });
-            syncV3Ref.current.lastSynced = current;
-            syncV3Ref.current.lastOpId = op.opId;
-            syncV3Ref.current.writing = false;
-            setSyncV3Status('saved');
-            setSyncV3Tick((value) => value + 1);
-            try {
-              window.localStorage.removeItem('dsh.consultation-schedule.sync-v3-queue');
-            } catch (_error) {
-              // ignore
-            }
-          } catch (error) {
-            console.warn('MAPcalender sync-v3 write failed', error);
-            syncV3Ref.current.writing = false;
-            setSyncV3Status('writeError');
-          }
-        })();
-      }, [data, v3Available, syncV3Tick]);
+      React.useLayoutEffect(() => {
+        if (syncClient.current) syncClient.current.change(data);
+      }, [data]);
 
-      React.useEffect(() => {
-        if (!syncAvailable) return;
-        let cancelled = false;
-        (async () => {
-          try {
-            const result = await props.noteBridge.syncLoad();
-            if (
-              result &&
-              result.configured === false &&
-              !syncHintShown.current
-            ) {
-              syncHintShown.current = true;
-              showFlash(t('sync.configureHint'));
-            }
-            if (result && result.exists && result.content) {
-              let remote = null;
-              try {
-                remote = JSON.parse(result.content);
-              } catch (_error) {
-                remote = null;
-              }
-              if (remote && remote.data) {
-                const remoteAt = typeof remote.updatedAt === 'string' ? remote.updatedAt : '';
-                const remoteData = normalizeStored(remote.data);
-                const localEmpty = data.events.length === 0 && data.cases.length === 0;
-                if (localEmpty || (remoteAt && (!syncLocalAt.current || remoteAt > syncLocalAt.current))) {
-                  syncLastHash.current = JSON.stringify(remoteData);
-                  syncLocalAt.current = remoteAt || new Date().toISOString();
-                  try {
-                    window.localStorage.setItem(
-                      'dsh.consultation-schedule.syncAt',
-                      syncLocalAt.current,
-                    );
-                  } catch (_error) {
-                    // ignore storage failures
-                  }
-                  backupBeforeSync(data);
-                  setData(remoteData);
-                  if (!cancelled) showFlash(t('sync.applied'));
-                }
-              }
-            }
-          } catch (error) {
-            console.warn('consultation-calendar sync pull failed', error);
-          } finally {
-            if (!cancelled) setSyncReady(true);
-          }
-        })();
-        return () => {
-          cancelled = true;
-        };
-      }, [syncAvailable]);
-
-      React.useEffect(() => {
-        if (!syncAvailable || !syncReady) return;
-        const hash = JSON.stringify(data);
-        if (hash === syncLastHash.current) return;
-        const updatedAt = new Date().toISOString();
-        syncLocalAt.current = updatedAt;
-        try {
-          window.localStorage.setItem('dsh.consultation-schedule.syncAt', updatedAt);
-        } catch (_error) {
-          // ignore storage failures
-        }
-        if (syncWriteTimer.current) clearTimeout(syncWriteTimer.current);
-        syncWriteTimer.current = setTimeout(async () => {
-          if (syncLocalAt.current !== updatedAt) return;
-          try {
-            const content = JSON.stringify(buildSyncPayload(data, updatedAt));
-            const result = await props.noteBridge.syncSave({ content });
-            if (result && result.configured === false) {
-              if (!syncHintShown.current) {
-                syncHintShown.current = true;
-                showFlash(t('sync.configureHint'));
-              }
-              return;
-            }
-            if (JSON.stringify(data) === hash) syncLastHash.current = hash;
-          } catch (error) {
-            console.warn('consultation-calendar sync push failed', error);
-          }
-        }, 700);
-      }, [data, syncAvailable, syncReady]);
-
-      React.useEffect(() => {
-        if (!syncAvailable) return;
-        let cancelled = false;
-        const timer = setInterval(async () => {
-          try {
-            const result = await props.noteBridge.syncLoad();
-            if (!result || result.configured === false || !result.exists || !result.content) {
-              return;
-            }
-            let remote = null;
-            try {
-              remote = JSON.parse(result.content);
-            } catch (_error) {
-              remote = null;
-            }
-            if (!remote || !remote.data) return;
-            const remoteAt = typeof remote.updatedAt === 'string' ? remote.updatedAt : '';
-            if (!remoteAt || remoteAt <= (syncLocalAt.current || '')) return;
-            const remoteData = normalizeStored(remote.data);
-            const hash = JSON.stringify(remoteData);
-            syncLastHash.current = hash;
-            syncLocalAt.current = remoteAt;
-            try {
-              window.localStorage.setItem('dsh.consultation-schedule.syncAt', remoteAt);
-            } catch (_error) {
-              // ignore storage failures
-            }
-            if (!cancelled && hash !== JSON.stringify(data)) {
-              backupBeforeSync(data);
-              setData(remoteData);
-              showFlash(t('sync.applied'));
-            }
-          } catch (error) {
-            console.warn('consultation-calendar sync poll failed', error);
-          }
-        }, 7000);
-        return () => {
-          cancelled = true;
-          clearInterval(timer);
-        };
-      }, [syncAvailable, data]);
-
-      React.useEffect(
-        () => () => {
-          if (confettiTimer.current) clearTimeout(confettiTimer.current);
-          if (syncWriteTimer.current) clearTimeout(syncWriteTimer.current);
-        },
-        [],
-      );
+      React.useEffect(() => () => {
+        if (confettiTimer.current) clearTimeout(confettiTimer.current);
+      }, []);
 
       const closureEffectMode =
         (data.preferences && data.preferences.closureEffectMode) || 'both';
@@ -12067,57 +11734,38 @@ window.__ModuleLoader__.load({
         showFlash(t('flash.preferencesSaved'));
       }
 
-      async function migrateSyncV3() {
-        if (!v3Available) return;
-        const bootstrap = {
-          protocolVersion: 3,
-          bootstrapId: `bootstrap-${syncDeviceId()}-${syncV3Uuid()}`,
-          deviceId: syncDeviceId(),
-          createdAt: new Date().toISOString(),
-          data: dataRef.current,
-        };
-        setSyncV3Status('migrating');
+      async function migrateSyncV3(sourceId) {
         try {
-          await props.noteBridge.syncV3Migrate({ bootstrap });
-          syncV3Ref.current.lastSynced = dataRef.current;
-          syncV3Ref.current.ready = true;
-          syncV3Ref.current.lastOpId = '';
-          setSyncV3Status('ready');
-          showFlash(t('sync.v3Migrated'));
-        } catch (error) {
-          console.warn('MAPcalender sync-v3 migration failed', error);
-          setSyncV3Status('error');
-        }
+          const result = await syncClient.current.action('calendarMigrate', { sourceId });
+          showFlash(t('sync.migrationSaved', { path: result.backupPath }));
+        } catch (error) { showFlash(String(error.message || error)); }
+      }
+
+      async function previewSyncSource(sourceId) {
+        try {
+          const result = await syncClient.current.action('calendarSource', { sourceId });
+          downloadTextFile('MAPcalender-source-data.json', JSON.stringify(result.previewData, null, 2), 'application/json');
+        } catch (error) { showFlash(String(error.message || error)); }
       }
 
       async function checkSyncV3() {
-        if (!v3Available) return;
-        setSyncV3Status('reading');
+        if (syncClient.current) await syncClient.current.pump();
+      }
+
+      async function resolveSyncConflict(conflict, version, edit) {
         try {
-          const result = await props.noteBridge.syncV3Read();
-          const files = (result && result.files) || [];
-          const bootstrap = files
-            .filter((item) => item.kind === 'bootstrap')
-            .map((item) => JSON.parse(item.content))
-            .sort((a, b) => String(a.createdAt || '').localeCompare(String(b.createdAt || '')))
-            .pop();
-          const ops = files.filter((item) => item.kind === 'op').map((item) => JSON.parse(item.content));
-          if (!bootstrap && ops.length === 0) {
-            setSyncV3Status('waiting');
-            return;
+          let mutation = version.mutation;
+          if (edit) {
+            const value = window.prompt(t('sync.editMerge'), JSON.stringify(mutation, null, 2));
+            if (value === null) return;
+            mutation = JSON.parse(value);
           }
-          const reduced = syncV3Reduce(bootstrap || null, ops, dataRef.current);
-          syncV3Ref.current.lastSynced = reduced.data;
-          syncV3Ref.current.lastOpId = reduced.ops.length ? reduced.ops[reduced.ops.length - 1].opId : '';
-          syncV3Ref.current.ready = true;
-          setSyncV3Conflicts(reduced.conflicts);
-          setSyncV3Counts({ ops: ops.length, bootstrap: bootstrap ? 1 : 0, conflicts: reduced.conflicts.length });
-          setData(reduced.data);
-          setSyncV3Status('ready');
-        } catch (error) {
-          console.warn('MAPcalender sync-v3 check failed', error);
-          setSyncV3Status('error');
-        }
+          await syncClient.current.action('calendarResolve', {
+            key: conflict.key, opId: version.opId,
+            expectedVersions: conflict.versions.map(v => v.opId), mutation,
+          });
+          showFlash(t('sync.resolved'));
+        } catch (error) { showFlash(String(error.message || error)); }
       }
 
       function exportSyncDiagnostics() {
@@ -12125,10 +11773,13 @@ window.__ModuleLoader__.load({
           pluginVersion: '3.0.0',
           protocolVersion: 3,
           platform: navigator.userAgent,
-          deviceId: syncDeviceId(),
+          deviceId: syncInfo.deviceId || '',
           status: syncV3Status,
+          pendingWrites: syncInfo.pendingWrites || 0,
+          pendingDependencies: (syncInfo.pendingDependencies || []).length,
+          errorCount: (syncInfo.errors || []).length,
           counts: syncV3Counts,
-          conflicts: syncV3Conflicts.map((item) => ({ key: item.key, reason: item.reason })),
+          conflicts: syncV3Conflicts.map((item) => ({ collection: item.key.split(':')[0], versions: item.versions.length })),
           records: {
             cases: data.cases.length,
             events: data.events.length,
@@ -12402,6 +12053,9 @@ window.__ModuleLoader__.load({
         onMigrateSyncV3: migrateSyncV3,
         onCheckSyncV3: checkSyncV3,
         onExportSyncDiagnostics: exportSyncDiagnostics,
+        syncInfo,
+        onResolveSyncConflict: resolveSyncConflict,
+        onPreviewSyncSource: previewSyncSource,
         t,
       });
 
@@ -12536,6 +12190,7 @@ window.__ModuleLoader__.load({
           'div',
           { className: 'cs-shell' },
           flash ? h('div', { className: 'cs-flash', role: 'status' }, h(CheckIcon), flash.text) : null,
+          v3Available && ['waiting', 'error', 'writeError', 'dependencies'].includes(syncV3Status) ? h('div', { className: 'cs-alert', role: 'status' }, t('sync.notice'), h('button', { type: 'button', className: 'cs-btn', onClick: openSettings }, t('sync.openSettings'))) : null,
           storageFailed ? h('div', { className: 'cs-alert', role: 'alert' }, h(AlertIcon), t('storage.error')) : null,
           view === 'settings' ? settingsPage : view === 'cases' ? casesPage : calendarPage,
         ),
@@ -12685,7 +12340,6 @@ window.__ModuleLoader__.load({
         daysBetweenDateKeys,
         applySeriesSyncToFutureEvents,
         buildExportPayload,
-        buildSyncPayload,
         buildBackupBundle,
         normalizeCaseKey,
         loadData,
@@ -12700,14 +12354,14 @@ window.__ModuleLoader__.load({
         progressGradient,
         applySeriesSyncToFutureEvents,
         applyExtraSeriesSync,
-        syncV3Diff,
-        syncV3Reduce,
       },
     };
   },
 });
 
 </script>
+<!-- SYNC_CORE -->
+<!-- SYNC_CLIENT -->
 <script id="obsidian-note-bridge">
 (function () {
   var embedded = window.parent && window.parent !== window;
@@ -12715,6 +12369,7 @@ window.__ModuleLoader__.load({
   var nextId = 0;
 
   window.addEventListener('message', function (event) {
+    if (event.source !== window.parent) return;
     var data = event.data;
     if (!data || data.type !== 'consultation-calendar:notes-result') return;
     var item = pending.get(data.id);
@@ -12748,12 +12403,13 @@ window.__ModuleLoader__.load({
         add: function (payload) { return request('add', payload); },
         open: function (payload) { return request('open', payload); },
         saveFile: function (payload) { return request('saveFile', payload); },
-        syncLoad: function () { return request('syncLoad', {}); },
+        calendarOpen: function (payload) { return request('calendarOpen', payload); },
+        calendarStatus: function () { return request('calendarStatus', {}); },
+        calendarCommit: function (payload) { return request('calendarCommit', payload); },
+        calendarSource: function (payload) { return request('calendarSource', payload); },
+        calendarMigrate: function (payload) { return request('calendarMigrate', payload); },
+        calendarResolve: function (payload) { return request('calendarResolve', payload); },
         exportBackup: function (payload) { return request('exportBackup', payload); },
-        syncSave: function (payload) { return request('syncSave', payload); },
-        syncV3Read: function () { return request('syncV3Read', {}); },
-        syncV3Write: function (payload) { return request('syncV3Write', payload); },
-        syncV3Migrate: function (payload) { return request('syncV3Migrate', payload); },
       }
     : null;
 })();

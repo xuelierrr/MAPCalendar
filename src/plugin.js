@@ -3,10 +3,9 @@ const { Plugin, ItemView, Platform, PluginSettingTab, Setting, setIcon, Notice }
 const VIEW_TYPE = 'consultation-calendar-view';
 const VIEW_TITLE = '咨询日程';
 const SYNC_FOLDER = 'MAPcalender';
-const SYNC_FILE = `${SYNC_FOLDER}/同步数据.json`;
 const SYNC_V3_FOLDER = `${SYNC_FOLDER}/sync-v3`;
-const SYNC_V3_OPS = `${SYNC_V3_FOLDER}/ops`;
-const SYNC_V3_BOOTSTRAP = `${SYNC_V3_FOLDER}/bootstrap`;
+const SyncCore = require('./sync-core');
+const { CalendarSyncService } = require('./sync-service');
 const CALENDAR_HTML_BASE64 = '__CALENDAR_HTML_BASE64__';
 let embeddedCalendarHtml = '';
 
@@ -225,12 +224,12 @@ class MapcalenderSettingTab extends PluginSettingTab {
     new Setting(containerEl)
       .setName('跨设备同步')
       .setDesc(
-        '日历数据会写入 Vault 的 MAPcalender/同步数据.json。使用 Obsidian Sync、iCloud 或其他 Vault 同步服务同步这个文件；Windows 版选择同一个文件夹即可互通。',
+        '日历操作保存在 Vault 的 MAPcalender/sync-v3/。请在每台设备的 Obsidian Sync 中开启“同步所有其他类型”，并确认此目录未被排除。首次升级请在日历设置 → 数据中选择迁移来源。',
       );
 
     const pathLine = containerEl.createEl('p');
     pathLine.createEl('strong', { text: '同步文件：' });
-    pathLine.createEl('code', { text: SYNC_FILE });
+    pathLine.createEl('code', { text: SYNC_V3_FOLDER });
 
     new Setting(containerEl)
       .setName('移动端入口')
@@ -240,6 +239,30 @@ class MapcalenderSettingTab extends PluginSettingTab {
 
 module.exports = class ConsultationCalendarPlugin extends Plugin {
   async onload() {
+    this.calendarSync = new CalendarSyncService({
+      adapter: this.app.vault.adapter, folder: SYNC_V3_FOLDER,
+      localFolder: this.getDir(), core: SyncCore,
+      uuid: SyncCore.uuid,
+    });
+    const refresh = () => {
+      if (!this.syncRefreshPending) {
+        this.syncRefreshPending = this.calendarSync.tick()
+          .catch(error => console.error('MAPcalender host sync failed', error))
+          .finally(() => { this.syncRefreshPending = null; });
+      }
+    };
+    await this.calendarSync.load();
+    // Device identity must be on disk before an iframe scopes its recovery queue to it.
+    await this.calendarSync.serial(() => this.calendarSync.persist());
+    refresh();
+    this.registerInterval(window.setInterval(refresh, 7000));
+    this.registerDomEvent(window, 'focus', refresh);
+    this.registerDomEvent(document, 'visibilitychange', () => { if (!document.hidden) refresh(); });
+    for (const event of ['create', 'modify', 'delete']) {
+      this.registerEvent(this.app.vault.on(event, file => {
+        if (file.path.startsWith(SYNC_V3_FOLDER + '/')) refresh();
+      }));
+    }
     this.registerView(VIEW_TYPE, (leaf) => new ConsultationCalendarView(leaf, this));
 
     this.addRibbonIcon('calendar', VIEW_TITLE, () => {
@@ -378,23 +401,6 @@ module.exports = class ConsultationCalendarPlugin extends Plugin {
     require('electron').shell.openExternal(url);
   }
 
-  async readPluginData() {
-    const dir = this.getDir();
-    if (!dir) return null;
-    const relative = `${dir}/data.json`;
-    try {
-      const exists = await this.app.vault.adapter.exists(relative);
-      if (!exists) return null;
-      const raw = await this.app.vault.adapter.read(relative);
-      const data = JSON.parse(raw);
-      if (!data || !Array.isArray(data.cases) || !Array.isArray(data.events)) return null;
-      return { data, hash: contentHash(raw) };
-    } catch (error) {
-      console.warn('consultation-calendar plugin data.json read failed', error);
-      return null;
-    }
-  }
-
   readParentLegacyData() {
     if (Platform.isMobile) return null;
     try {
@@ -409,81 +415,6 @@ module.exports = class ConsultationCalendarPlugin extends Plugin {
     }
   }
 
-  async readSyncFile() {
-    try {
-      const exists = await this.app.vault.adapter.exists(SYNC_FILE);
-      if (!exists) return { exists: false, content: '' };
-      const content = await this.app.vault.adapter.read(SYNC_FILE);
-      return { exists: true, content };
-    } catch (error) {
-      console.error('MAPcalender sync read failed', error);
-      return { exists: false, content: '', error: error.message || String(error) };
-    }
-  }
-
-  async writeSyncFile(content) {
-    await this.ensureFolder(SYNC_FOLDER);
-    await this.app.vault.adapter.write(SYNC_FILE, String(content || ''));
-    return { path: SYNC_FILE };
-  }
-
-  async listV3Folder(folder) {
-    try {
-      const listed = await this.app.vault.adapter.list(folder);
-      return listed.files || [];
-    } catch (error) {
-      return [];
-    }
-  }
-
-  async readSyncV3() {
-    const files = [];
-    const errors = [];
-    for (const [kind, folder] of [['bootstrap', SYNC_V3_BOOTSTRAP], ['op', SYNC_V3_OPS]]) {
-      const paths = await this.listV3Folder(folder);
-      for (const path of paths.filter((item) => item.endsWith('.json'))) {
-        try {
-          const content = await this.app.vault.adapter.read(path);
-          files.push({ kind, path, name: path.split('/').pop(), content });
-        } catch (error) {
-          errors.push({ path, error: error.message || String(error) });
-        }
-      }
-    }
-    return { files, errors };
-  }
-
-  async writeSyncV3(payload) {
-    const op = payload && payload.op;
-    if (!op || !op.opId) throw new Error('Invalid sync-v3 operation');
-    await this.ensureFolder(SYNC_V3_OPS);
-    const safeId = String(op.opId).replace(/[^a-zA-Z0-9_-]/g, '-');
-    const path = `${SYNC_V3_OPS}/${safeId}.json`;
-    const content = JSON.stringify(op);
-    try {
-      const exists = await this.app.vault.adapter.exists(path);
-      if (exists) {
-        const existing = await this.app.vault.adapter.read(path);
-        if (existing !== content) throw new Error('Conflicting content for existing opId');
-        return { path, existed: true };
-      }
-      await this.app.vault.adapter.write(path, content);
-      return { path, existed: false };
-    } catch (error) {
-      throw new Error(`sync-v3 write failed: ${error.message || error}`);
-    }
-  }
-
-  async migrateSyncV3(payload) {
-    const bootstrap = payload && payload.bootstrap;
-    if (!bootstrap || !bootstrap.bootstrapId) throw new Error('Invalid sync-v3 bootstrap');
-    await this.ensureFolder(SYNC_V3_BOOTSTRAP);
-    const safeId = String(bootstrap.bootstrapId).replace(/[^a-zA-Z0-9_-]/g, '-');
-    const path = `${SYNC_V3_BOOTSTRAP}/${safeId}.json`;
-    await this.app.vault.adapter.write(path, JSON.stringify(bootstrap));
-    return { path };
-  }
-
   async getCalendarHtml() {
     let html = '';
     try {
@@ -492,16 +423,10 @@ module.exports = class ConsultationCalendarPlugin extends Plugin {
       console.error('consultation-calendar embedded html decode failed', error);
       return '';
     }
-    const seed = (await this.readPluginData()) || this.readParentLegacyData();
-    if (!seed) return html;
-    const payload = JSON.stringify(seed.data)
-      .replace(/</g, '\\u003c')
-      .replace(/\u2028/g, '\\u2028')
-      .replace(/\u2029/g, '\\u2029');
-    const script = `<script>window.__MAPCALENDER_INITIAL_DATA__=${payload};window.__MAPCALENDER_INITIAL_HASH__=${JSON.stringify(
-      seed.hash,
-    )};</script>`;
-    return html.includes('</head>') ? html.replace('</head>', `${script}</head>`) : `${script}${html}`;
+    // Legacy candidates are reconciled by the host service; never inject stale data.json over a journal.
+    const key = JSON.stringify(this.calendarSync.state.deviceId);
+    const script = `<script>window.__MAPCALENDER_SYNC_KEY__=${key};</script>`;
+    return html.replace('</head>', `${script}</head>`);
   }
 
   findNotePaths(titleBase) {
@@ -643,21 +568,15 @@ module.exports = class ConsultationCalendarPlugin extends Plugin {
     if (action === 'exportBackup') {
       return this.exportBackup(payload);
     }
-    if (action === 'syncLoad') {
-      return this.readSyncFile();
+    if (action === 'calendarOpen') {
+      const parent = this.readParentLegacyData();
+      return this.calendarSync.open({ ...payload, parentLegacy: parent && parent.data });
     }
-    if (action === 'syncSave') {
-      return this.writeSyncFile(payload && payload.content);
-    }
-    if (action === 'syncV3Read') {
-      return this.readSyncV3();
-    }
-    if (action === 'syncV3Write') {
-      return this.writeSyncV3(payload);
-    }
-    if (action === 'syncV3Migrate') {
-      return this.migrateSyncV3(payload);
-    }
+    if (action === 'calendarStatus') return this.calendarSync.tick();
+    if (action === 'calendarCommit') return this.calendarSync.commit(payload);
+    if (action === 'calendarSource') return this.calendarSync.preview(payload.sourceId);
+    if (action === 'calendarMigrate') return this.calendarSync.migrate(payload.sourceId);
+    if (action === 'calendarResolve') return this.calendarSync.resolve(payload);
     throw new Error(`Unknown note action: ${action}`);
   }
 
