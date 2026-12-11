@@ -1,8 +1,8 @@
-# MAPcalender 2.9.8
+# MAPcalender 3.0.0
 
 MAPcalender 是一个 Obsidian 咨询日程插件，支持桌面端（Windows/macOS/Linux）、iPhone 和 iPad。
 
-## 2.9.8 UI 调整
+## 3.0.0 UI 调整
 
 - 新建日程不再弹二级分类界面，直接打开表单，在节次类型右侧选择：初筛、咨询、督导、自定义。
 - 督导/自定义表单与咨询共用同一个弹窗，宽度一致。
@@ -16,7 +16,7 @@ MAPcalender 是一个 Obsidian 咨询日程插件，支持桌面端（Windows/ma
 ## 版本与合规
 
 - manifest id：`map-calendar`
-- 版本：`2.9.8`
+- 版本：`3.0.0`
 - 正式 Release 只需：`main.js`、`manifest.json`、`styles.css`
 - 不含个人数据
 - CSS 无 `!important`、无远程 `@import`
