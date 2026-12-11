@@ -102,13 +102,13 @@ MAPcalender 数据备份 Data Backup YYYY-MM-DD HH-mm/
 
 ## 构建
 
-```powershell
-node dist/obsidian-build/build.mjs
-node dist/obsidian-build/test-release.mjs
-node --check dist/obsidian-release/MAPcalendar/main.js
+```sh
+python3 scripts/build.py
+node scripts/check.mjs
+node --test tests/*.test.cjs
 ```
 
-构建会验证 React 标签、无 CDN、无外部 script、无个人种子、无 `!important`、无 Release HTML，并执行 `node --check`。
+源码与构建约定见 [开发说明](docs/DEVELOPMENT.md)。
 
 ## 已知说明
 
