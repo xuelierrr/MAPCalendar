@@ -1,20 +1,63 @@
 # 开发与验证
 
-`calendar.html` 是实际内嵌页面的源码；`src/plugin.js` 是 Obsidian 宿主源码。
-`main.js` 为生成文件，不要直接编辑。React 与 ReactDOM 保留在页面内，无 CDN 依赖。
+## 源码与生成文件
 
-构建（Python 3，无第三方依赖）：
+| 文件 | 职责 |
+|---|---|
+| `calendar.html` | 实际内嵌 React 页面，含本地 React / ReactDOM |
+| `src/plugin.js` | Obsidian 视图、笔记功能、事件与消息桥 |
+| `src/sync-core.js` | 数据校验、差异计算、因果回放、冲突版本 |
+| `src/sync-service.js` | 宿主队列、本地双副本日志、共享文件、迁移与备份 |
+| `src/sync-client.js` | 页面未确认修改、消息桥重试、远端到达时保留本地编辑 |
+| `main.js` | 由上述源码生成的插件入口，不要直接编辑 |
+| `scripts/build.py` | 无第三方依赖的打包器 |
+
+构建时将同步核心同时内嵌到宿主和页面，服务与客户端也内嵌入对应入口。不会在运行时依赖仓库的 `src/`、Python、npm 包或本地 `calendar.html`。
+
+桌面仍生成 `calendar.local.html` 缓存并通过 `app://local` 加载，以便读取旧 iframe 存储；移动端使用 `srcdoc`。宿主仅注入当前 Vault 的持久化设备身份，不再通过页面脚本把旧 `data.json` 强行覆盖到页面。
+
+## 构建和检查
+
+需要 Python 3 和 Node.js 18 或更新版本；无需安装 npm 依赖。
 
 ```sh
 python3 scripts/build.py
+node scripts/check.mjs
+node scripts/test.mjs
 ```
 
-检查（Node.js 18 或更新版本）：
+检查脚本先验证生成文件与全部源码一致，再检查入口和内嵌脚本的语法、无外部 script 引用及基础样式约束。只检查一致性、不写文件也可执行：
 
 ```sh
-node scripts/check.mjs
-node --test tests/*.test.cjs
+python3 scripts/build.py --check
 ```
 
-发布包仍由 `main.js`、`manifest.json`、`styles.css` 三个文件组成。
-源码提交与 Git 推送不等于发布；不要在未完成设备验收时创建发布版本。
+修改源码后必须重新构建并一并提交 `main.js`。测试使用临时内存 Vault，不访问用户 Vault、网络或 Obsidian 账号。
+
+浏览器消息桥验证：
+
+```sh
+node scripts/browser-smoke.mjs /tmp/map-calendar-smoke.html
+```
+
+用 Chromium 打开生成的页面，顶层结果应显示 `PASS`。该验证使用实际生成包中的 HTML、真实 React 和注入的内存宿主，覆盖来源选择、迁移备份、并发版本展示及冲突解决；不连接真实 Obsidian Sync。
+
+## 协议约定
+
+- 继续兼容协议版本 3；新初始化与新操作增加 `datasetId`。
+- 每个操作使用唯一 `opId`、父操作列表 `parents` 和一组 `mutations`。回执丢失后重试原始命令 ID，不重新生成操作。
+- 依赖优先于设备时间。并发操作按标识的字符顺序确定稳定预览，不依赖设备语言的排序规则。
+- 缺失依赖等待后续文件，循环依赖或同标识不同内容报错。
+- 同一记录的并发版本全部保留；解决操作依赖当前所有已应用分支。
+- 删除以操作记录保留，不删除历史文件。
+- 老 v3 操作没有 `datasetId`，仅在选定的旧初始化上下文中回放。多个旧初始化无法自动确定归属，需明确选择并保留备份。
+- 不把本地设备身份、队列和备份作为跨设备共享源。
+- 共享文件只写一次：先写隐藏临时文件，校验后改名。不要使用全量快照覆盖来“简化”同步。
+- 所有宿主操作串行化；本地持久化失败时不返回保存成功。
+- 页面可能在远端读取或写入等待期间继续编辑；合并响应必须保留未确认命令。
+
+## 发布边界
+
+安装包仍是 `main.js`、`manifest.json`、`styles.css`。构建和 Git 推送均不会创建 Release。
+
+当前 manifest 保持 `3.0.0`。新版本号及正式发布应在完成 [设备验收](TESTING.md) 后单独处理。当前没有自动清理日志或压缩历史；新增这些功能前必须设计离线设备确认与依赖保留机制。
