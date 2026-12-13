@@ -6366,7 +6366,7 @@ window.__ModuleLoader__.load({
         '推荐 / Recommended:',
         '',
         '1. 在 Obsidian 打开 MAPcalender 日历。',
-        '2. 设置 → 数据 → **导入 data.json**，选择本文件夹里的 `data.json`。',
+        '2. 设置 → 数据 → **恢复浏览器数据**，选择本文件夹里的 `data.json`。',
         '3. 确认覆盖当前数据。',
         '',
         '手动替换 / Manual replace:',
@@ -6379,12 +6379,12 @@ window.__ModuleLoader__.load({
         '- 替换原来的 `data.json` / replace the original file.',
         '- 插件 data.json 仅作为首次迁移候选来源，不再覆盖已建立的同步日志。',
         '- Plugin data.json is only an initial migration candidate; it does not overwrite an existing journal.',
-        '- 恢复备份请使用：设置 → 数据 → **导入 data.json**。恢复内容会同步到其他设备。',
-        '- Restore through Settings → Data → Import data.json. Restored data will sync to other devices.',
+        '- 恢复备份请使用：设置 → 数据 → **恢复浏览器数据**。恢复内容会同步到其他设备。',
+        '- Restore through Settings → Data → Restore browser data. Restored data will sync to other devices.',
         '',
         'Windows 独立版 / Windows app:',
         '',
-        '- 打开 设置 → 数据 → 导入 data.json，选择本文件夹里的 `data.json`。',
+        '- 打开 设置 → 数据 → 恢复浏览器数据，选择本文件夹里的 `data.json`。',
         '',
         '## 恢复说明 / Restore notes',
         '',
@@ -8126,7 +8126,7 @@ window.__ModuleLoader__.load({
       );
     }
 
-    function SettingsPage({ data, onBack, onSave, onClear, onExport, onImport, onSaveTemplates, preferences, onSavePreferences, onPreviewConfetti, onDeleteSupervision, onDeleteAllSupervisions, onDeleteRecords, v3Available, syncV3Status, syncV3Counts, syncV3Conflicts, onMigrateSyncV3, onCheckSyncV3, onExportSyncDiagnostics, syncInfo, onResolveSyncConflict, onPreviewSyncSource, onConnectVault, onBrowserRecovery, t }) {
+    function SettingsPage({ data, onBack, onSave, onClear, onExport, onImport, onSaveTemplates, preferences, onSavePreferences, onPreviewConfetti, onDeleteSupervision, onDeleteAllSupervisions, onDeleteRecords, v3Available, syncV3Status, syncV3Counts, syncV3Conflicts, onMigrateSyncV3, onCheckSyncV3, onExportSyncDiagnostics, syncInfo, onResolveSyncConflict, onPreviewSyncSource, onConnectVault, onBrowserRecovery, onResolveSimple, initialSettingsTab, onSettingsTab, t }) {
       const [periods, setPeriods] = React.useState(() =>
         data.settings.periods.map((period) => ({
           ...period,
@@ -8144,7 +8144,7 @@ window.__ModuleLoader__.load({
       const [recordSelected, setRecordSelected] = React.useState([]);
       const [recordDeleteAsk, setRecordDeleteAsk] = React.useState(false);
       const [resetDefaultsAsk, setResetDefaultsAsk] = React.useState(false);
-      const [settingsTab, setSettingsTab] = React.useState('schedule');
+      const [settingsTab, setSettingsTab] = React.useState(initialSettingsTab || 'schedule');
       const [noteSettings, setNoteSettings] = React.useState(() => normalizeNoteSettings(data.noteSettings));
       const [supervisionSettings, setSupervisionSettings] = React.useState(() =>
         normalizeSupervisionSettings(data.supervisionSettings),
@@ -8357,7 +8357,7 @@ window.__ModuleLoader__.load({
                 role: 'tab',
                 'aria-selected': settingsTab === tabId,
                 className: `cs-settings__tab${settingsTab === tabId ? ' is-active' : ''}`,
-                onClick: () => setSettingsTab(tabId),
+                onClick: () => { setSettingsTab(tabId); onSettingsTab(tabId); },
               },
               t(labelKey),
             ),
@@ -9182,7 +9182,7 @@ window.__ModuleLoader__.load({
               'button',
               { type: 'button', className: 'cs-btn', onClick: onImport },
               h(UploadIcon),
-              t('settings.import'),
+              window.MapCalendarRecoveryUI.openLabel,
             ),
             confirmClear
               ? h(
@@ -9215,7 +9215,11 @@ window.__ModuleLoader__.load({
                 ),
           ),
           h('p', { className: 'cs-section__hint' }, t('settings.exportHint')),
+          h(window.MapCalendarRecoveryUI.SimpleConflicts, { conflicts: syncInfo.conflicts, onResolve: onResolveSimple }),
+          h('details', { className: 'cs-advanced-data' },
+            h('summary', null, window.MapCalendarRecoveryUI.tr('高级设置', 'Advanced settings')),
           h(SyncReviewPanel, { info: syncInfo, available: v3Available, onConnect: onConnectVault, onRecovery: onBrowserRecovery, onMigrate: onMigrateSyncV3, onCheck: onCheckSyncV3, onExport: onExportSyncDiagnostics, onResolve: onResolveSyncConflict, onPreview: onPreviewSyncSource, t }),
+          ),
         ),
         h(
           'div',
@@ -11000,6 +11004,9 @@ window.__ModuleLoader__.load({
       const confettiTimer = React.useRef(null);
       const syncBridge = props.syncBridge || props.noteBridge;
       const v3Available = Boolean(syncBridge && syncBridge.calendarOpen);
+      const [selectedSettingsTab, setSelectedSettingsTab] = React.useState('schedule');
+      const [restore, setRestore] = React.useState(null);
+      const restoreLock = React.useRef(false), restoreRead = React.useRef(0);
       const [settingsGeneration, setSettingsGeneration] = React.useState(0);
       const [syncInfo, setSyncInfo] = React.useState({ status: v3Available ? 'init' : 'off', counts: { ops: 0, bootstrap: 0, conflicts: 0 }, conflicts: [], sources: [], errors: [] });
       const syncClient = React.useRef(null);
@@ -11104,8 +11111,8 @@ window.__ModuleLoader__.load({
 
       // Queue the user's save above before applying any remote snapshot on form close.
       React.useLayoutEffect(() => {
-        if (syncClient.current) syncClient.current.setPaused(Boolean(dialog || templateOpen || view === 'settings'));
-      }, [dialog, templateOpen, view]);
+        if (syncClient.current) syncClient.current.setPaused(Boolean(dialog || templateOpen || restore || view === 'settings'));
+      }, [dialog, templateOpen, view, restore]);
 
       React.useEffect(() => () => {
         if (confettiTimer.current) clearTimeout(confettiTimer.current);
@@ -11827,7 +11834,7 @@ window.__ModuleLoader__.load({
 
       function exportSyncDiagnostics() {
         const payload = {
-          pluginVersion: '3.0.2',
+          pluginVersion: '3.0.3',
           protocolVersion: 3,
           platform: navigator.userAgent,
           deviceId: syncInfo.deviceId || '',
@@ -11909,38 +11916,57 @@ window.__ModuleLoader__.load({
         } catch (error) { showFlash(String(error.message || error)); }
       }
 
-      function importData() {
+      function importData() { setRestore({ phase: 'choose' }); }
+
+      function chooseRestoreFile() {
         const input = document.createElement('input');
-        input.type = 'file';
-        input.accept = '.json,application/json';
-        input.style.display = 'none';
+        input.type = 'file'; input.accept = '.json,application/json'; input.style.display = 'none';
+        const readId = ++restoreRead.current;
+        input.addEventListener('cancel', () => input.remove(), { once: true });
         input.addEventListener('change', async () => {
+          const file = input.files && input.files[0];
+          if (!file) { input.remove(); return; }
+          setRestore({ phase: 'reading', fileName: file.name });
           try {
-            const file = input.files && input.files[0];
-            if (!file) return;
-            const content = await file.text();
-            const parsed = JSON.parse(content);
+            const parsed = JSON.parse(await file.text());
             const raw = parsed && parsed.data && typeof parsed.data === 'object' ? parsed.data : parsed;
-            if (!raw || !Array.isArray(raw.cases) || !Array.isArray(raw.events)) {
-              showFlash(t('settings.importFailed'));
-              return;
-            }
-            if (!window.confirm(t('settings.importConfirm'))) return;
-            const imported = prepareImport(raw);
-            if (!syncClient.current) throw new Error(t('sync.notReady'));
-            const result = await syncClient.current.action('calendarImport', { data: imported });
-            setSettingsGeneration(value => value + 1);
-            showFlash(t('sync.migrationSaved', { path: result.backupPath }));
-            // The verified backup path and conflict state remain visible above.
+            const incoming = prepareImport(raw);
+            if (restoreRead.current === readId) setRestore({ phase: 'preview', incoming, fileName: file.name });
           } catch (error) {
-            console.error('consultation-calendar import failed', error);
-            showFlash(String(error.message || error));
-          } finally {
-            input.remove();
-          }
+            if (restoreRead.current === readId) setRestore({ phase: 'error', error: t('settings.importFailed') + ' ' + String(error.message || error) });
+          } finally { input.remove(); }
+        }, { once: true });
+        document.body.appendChild(input); input.click();
+      }
+
+      async function confirmRestore() {
+        if (restoreLock.current || !restore?.incoming) return;
+        restoreLock.current = true;
+        const selected = restore;
+        setRestore({ ...selected, phase: 'busy' });
+        try {
+          if (!syncClient.current) throw new Error(t('sync.notReady'));
+          const result = await syncClient.current.action('calendarImport', { data: selected.incoming, initialize: true });
+          setSettingsGeneration(value => value + 1);
+          setRestore({ ...selected, phase: 'success', result });
+        } catch (error) { setRestore({ ...selected, phase: 'error', error: String(error.message || error) }); }
+        finally { restoreLock.current = false; }
+      }
+
+      function closeRestore() {
+        if (restoreLock.current) return;
+        restoreRead.current++;
+        if (restore?.phase === 'success') setView('calendar');
+        setRestore(null);
+      }
+
+      async function resolveSimple(conflict, version) {
+        if (!syncClient.current) throw new Error(t('sync.notReady'));
+        const result = await syncClient.current.action('calendarResolve', {
+          key: conflict.key, opId: version.opId, expectedVersions: conflict.versions.map(v => v.opId),
         });
-        document.body.appendChild(input);
-        input.click();
+        setSettingsGeneration(value => value + 1);
+        return result;
       }
 
       function clearAll() {
@@ -12110,6 +12136,9 @@ window.__ModuleLoader__.load({
         onClear: clearAll,
         onExport: exportData,
         onImport: importData,
+        onResolveSimple: resolveSimple,
+        initialSettingsTab: selectedSettingsTab,
+        onSettingsTab: setSelectedSettingsTab,
         onConnectVault: syncBridge && syncBridge.browser ? connectVault : null,
         onBrowserRecovery: syncBridge && syncBridge.browser ? () => downloadTextFile('MAPCalendar-browser-recovery.json', JSON.stringify(syncBridge.calendarRecovery(), null, 2), 'application/json') : null,
         onSaveTemplates: saveCallTemplates,
@@ -12263,11 +12292,16 @@ window.__ModuleLoader__.load({
           'div',
           { className: 'cs-shell' },
           syncBridge && syncBridge.browser ? h('div', { className: 'cs-alert', role: 'status' }, t('sync.mode.' + (syncInfo.storageMode || 'standalone')), h('button', { type: 'button', className: 'cs-btn', onClick: openSettings }, t('sync.openSettings'))) : null,
+          view === 'calendar' && allEvents.length === 0 ? h('section', { className: 'cs-section cs-recovery-entry' },
+            h('p', null, window.MapCalendarRecoveryUI.tr('浏览器里有以前的数据？自动备份并恢复到这里，已有内容也会保留。', 'Have data in your browser? Back it up and restore it here while keeping existing content.')),
+            h('button', { type: 'button', className: 'cs-btn cs-btn--accent', onClick: importData }, window.MapCalendarRecoveryUI.openLabel),
+          ) : null,
           flash ? h('div', { className: 'cs-flash', role: 'status' }, h(CheckIcon), flash.text) : null,
           v3Available && (syncV3Conflicts.length > 0 || ['waiting', 'error', 'writeError', 'dependencies'].includes(syncV3Status)) ? h('div', { className: 'cs-alert', role: 'status' }, t('sync.notice'), h('button', { type: 'button', className: 'cs-btn', onClick: openSettings }, t('sync.openSettings'))) : null,
           storageFailed ? h('div', { className: 'cs-alert', role: 'alert' }, h(AlertIcon), t('storage.error')) : null,
           view === 'settings' ? settingsPage : view === 'cases' ? casesPage : calendarPage,
         ),
+        h(window.MapCalendarRecoveryUI.RestoreDialog, { state: restore, info: syncInfo, onChoose: chooseRestoreFile, onConfirm: confirmRestore, onClose: closeRestore, onResolve: resolveSimple }),
         confettiBurst ? h(Confetti, { key: confettiBurst }) : null,
         dialog
           ? h(EntryDialog, {
@@ -12567,7 +12601,7 @@ function reduce(bootstrap, input) {
     for (const m of op.mutations) {
       const key = m.key || m.collection + ':' + m.id;
       const previous = (writers.get(key) || []).filter(w => !descendsFrom(op, w.opId));
-      previous.push({ opId: id, deviceId: op.deviceId || '', mutation: clone(m) });
+      previous.push({ opId: id, deviceId: op.deviceId || '', mutation: clone(m), ...(op.imported === true ? { imported: true } : {}) });
       writers.set(key, previous);
     }
   }
@@ -12593,7 +12627,8 @@ function reduce(bootstrap, input) {
   for (const [key, versions] of [...writers.entries()].sort(([a], [b]) => compare(a, b))) {
     // Keep a stable preview and retain every concurrent version for explicit resolution.
     versions.sort((a, b) => compare(a.opId, b.opId));
-    finalMutations.push(versions[versions.length - 1].mutation);
+    const existing = versions.filter(v => !v.imported);
+    finalMutations.push((existing.length ? existing[existing.length - 1] : versions[versions.length - 1]).mutation);
     if (versions.length > 1 && !versions.every(v => equal(v.mutation, versions[0].mutation))) conflicts.push({ key, versions });
   }
   data = apply(data, finalMutations);
@@ -12785,7 +12820,7 @@ return module.exports; })();</script>
       try {
         const previousDataset = this.snapshot.datasetId || '';
         const result = await this.bridge[name](payload);
-        if (['calendarMigrate', 'calendarConnect'].includes(name) && result.datasetId !== previousDataset) {
+        if (['calendarMigrate', 'calendarConnect', 'calendarImport'].includes(name) && result.datasetId !== previousDataset) {
           // Edits created while this explicit migration was in flight have never been sent.
           // Rebase them onto the chosen source, keeping their recovery IDs and values.
           let parents = result.heads || [];
@@ -12803,8 +12838,8 @@ return module.exports; })();</script>
             this.applyRebase(planKey, plan);
           }
         }
-        if (['calendarMigrate', 'calendarConnect', 'calendarImport'].includes(name)) this.deferredSnapshot = null;
-        this.accept(result, ['calendarMigrate', 'calendarConnect', 'calendarImport'].includes(name));
+        if (['calendarMigrate', 'calendarConnect', 'calendarImport', 'calendarResolve'].includes(name)) this.deferredSnapshot = null;
+        this.accept(result, ['calendarMigrate', 'calendarConnect', 'calendarImport', 'calendarResolve'].includes(name));
         return result;
       }
       finally { this.busy = false; }
@@ -13117,12 +13152,14 @@ class CalendarSyncService {
     });
   }
   migrate(sourceId) {
-    return this.serial(async () => {
+    return this.serial(() => this.migrateData(sourceId));
+  }
+  async migrateData(sourceId, incoming = null) {
       await this.refresh();
       if (this.errors.length) throw new Error('请先处理同步读取错误，迁移未执行');
       const selectedData = this.sourceData(sourceId);
       this.core.validateData(selectedData);
-      const backupPath = await this.backup('before-migration');
+      const backupPath = await this.backup('before-migration', incoming);
       const sources = [selectedData, this.state.draft, ...this.state.candidates.map(c => c.data),
         ...this.state.bootstraps.map(b => {
           const r = this.reduce(b);
@@ -13146,6 +13183,7 @@ class CalendarSyncService {
         if (histories.some(r => r.pending.length)) throw new Error('初始化依赖尚未到齐，请稍后重试');
       }
       for (const data of sources) this.mergeData(data);
+      const restoreSummary = incoming ? this.mergeData(incoming) : null;
       // Keep unselected datasets and their queued writes locally for recovery; do not send
       // unbound legacy operations into a new, unrelated dataset.
       const datasetId = this.reduce().datasetId;
@@ -13156,8 +13194,7 @@ class CalendarSyncService {
       this.state.draftDirty = false;
       await this.persist();
       await this.flush();
-      return { ...this.snapshot(), backupPath };
-    });
+      return { ...this.snapshot(), backupPath, ...(restoreSummary ? { restoreSummary } : {}) };
   }
   mergeData(data) {
     const reduced = this.reduce();
@@ -13165,21 +13202,30 @@ class CalendarSyncService {
     for (const [mutations, parents] of [[plan.additions, reduced.heads], [plan.retained, []], [plan.contested, []]]) {
       if (!mutations.length) continue;
       const op = { protocolVersion: 3, opId: this.uuid(), datasetId: reduced.datasetId,
-        parents, mutations, deviceId: this.state.deviceId, createdAt: this.now() };
+        parents, mutations, deviceId: this.state.deviceId, createdAt: this.now(),
+        ...(mutations === plan.contested ? { imported: true } : {}) };
       this.core.validateOp(op);
       this.state.ops.push(op); this.state.outbox.push({ kind: 'op', value: op });
     }
+    const added = plan.additions.filter(m => m.collection).length;
+    const different = plan.contested.filter(m => m.collection).length;
+    const total = this.core.COLLECTIONS.reduce((n, key) => n + (data[key] || []).length, 0);
+    return { added, duplicates: total - added - different, different };
   }
-  importData({ data }) {
+  importData({ data, initialize = false }) {
     return this.serial(async () => {
       this.core.validateData(data);
       await this.refresh();
+      if (initialize && this.needsChoice()) {
+        const sourceId = this.sourceData('current') ? 'current' : 'bootstrap:' + this.state.bootstraps[0]?.bootstrapId;
+        return this.migrateData(sourceId, data);
+      }
       const reduced = this.reduce();
       if (this.errors.length || this.needsChoice() || !reduced || reduced.pending.length) throw new Error('请先完成初始化并处理同步读取错误或缺失依赖');
       const backupPath = await this.backup('before-merge-import', data);
-      this.mergeData(data);
+      const restoreSummary = this.mergeData(data);
       await this.persist(); await this.flush();
-      return { ...this.snapshot(), backupPath };
+      return { ...this.snapshot(), backupPath, restoreSummary };
     });
   }
   resolve({ key, opId, expectedVersions, mutation }) {
@@ -13425,6 +13471,98 @@ return module.exports.CalendarSyncService; })();</script>
   if (typeof module !== 'undefined' && module.exports) module.exports = exports;
   else root.MapCalendarBrowser = exports;
 })(typeof window === 'undefined' ? globalThis : window);
+
+</script>
+<script>
+(function (root) {
+  'use strict';
+  const zh = (root.navigator.language || '').toLowerCase().startsWith('zh');
+  const tr = (cn, en) => zh ? cn : en;
+  const openLabel = tr('恢复浏览器数据', 'Restore browser data');
+  const h = (...args) => root.React.createElement(...args);
+  const button = (label, onClick, props = {}) => h('button', { type: 'button', className: 'cs-btn', onClick, ...props }, label);
+  function describe(value) {
+    if (!value || typeof value !== 'object') return [String(value ?? '')];
+    const labels = {
+      name: ['名称', 'Name'], title: ['名称', 'Title'], caseName: ['个案', 'Case'], supervisor: ['督导', 'Supervisor'],
+      date: ['日期', 'Date'], start: ['时间', 'Time'], startDate: ['开始日期', 'Start date'], startTime: ['时间', 'Time'],
+      endDate: ['结束日期', 'End date'], durationMinutes: ['时长（分钟）', 'Minutes'], note: ['备注', 'Note'],
+      text: ['内容', 'Text'], content: ['内容', 'Content'], rootFolder: ['笔记目录', 'Notes folder'],
+      minHours: ['最低时数', 'Minimum hours'], maxHours: ['最高时数', 'Maximum hours'], theme: ['主题', 'Theme'],
+    };
+    const lines = [];
+    for (const [key, labelsForKey] of Object.entries(labels)) {
+      if (value[key] !== undefined && (typeof value[key] === 'string' || typeof value[key] === 'number')) lines.push(tr(...labelsForKey) + ': ' + value[key]);
+    }
+    if (Array.isArray(value)) for (const item of value) lines.push(...describe(item));
+    if (Array.isArray(value.periods)) for (const item of value.periods) lines.push(...describe(item));
+    return lines.length ? lines : [tr('其他设置内容已保留，可在高级设置查看详情。', 'Other settings are retained. Open Advanced settings for details.')];
+  }
+  function SimpleConflicts({ conflicts = [], onResolve }) {
+    const [busy, setBusy] = root.React.useState(false), [error, setError] = root.React.useState('');
+    const lock = root.React.useRef(false);
+    if (!conflicts.length) return null;
+    const resolve = async (conflict, version) => {
+      if (lock.current) return;
+      lock.current = true; setBusy(true); setError('');
+      try { await onResolve(conflict, version); }
+      catch (e) { setError(String(e.message || e)); }
+      finally { lock.current = false; setBusy(false); }
+    };
+    return h('section', { className: 'cs-recovery-conflicts' },
+      h('h3', null, tr('有 ' + conflicts.length + ' 项内容需要确认', conflicts.length + ' items need review')),
+      h('p', null, tr('双方版本均已保留，暂时显示已有内容。可选择一个版本，也可以稍后处理。', 'Both versions are retained. Existing content is shown first. Choose a version or review later.')),
+      error ? h('p', { role: 'alert' }, error) : null,
+      ...conflicts.map(conflict => h('details', { key: conflict.key },
+        h('summary', null, tr('查看差异：', 'Compare: ') + (conflict.versions.map(v => v.mutation.value?.caseName || v.mutation.value?.title || v.mutation.value?.name).find(Boolean) || tr('记录或设置', 'Record or settings'))),
+        ...conflict.versions.map(version => h('div', { key: version.opId, style: { padding: '12px', borderBottom: '1px solid #8885' } },
+          h('strong', null, version.imported ? tr('浏览器导入的内容', 'Imported browser content') : tr('已有内容', 'Existing content')),
+          ...(version.mutation.deleted ? [tr('此记录已删除', 'This record was deleted')] : describe(version.mutation.value)).map((line, i) => h('p', { key: i, style: { whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' } }, line)),
+          button(version.imported ? tr('使用浏览器内容', 'Use browser content') : tr('保留已有内容', 'Keep existing content'), () => void resolve(conflict, version), {
+            disabled: busy, 'data-recovery-version': version.imported ? 'incoming' : 'existing',
+          }),
+        )),
+      )),
+    );
+  }
+  function RestoreDialog({ state, info, onChoose, onConfirm, onClose, onResolve }) {
+    if (!state) return null;
+    const busy = ['reading', 'busy'].includes(state.phase), data = state.incoming;
+    const summary = state.result?.restoreSummary;
+    return h('div', { className: 'cs-overlay' }, h('div', {
+      className: 'cs-dialog', role: 'dialog', 'aria-modal': 'true', 'aria-label': openLabel, 'data-recovery-phase': state.phase,
+    },
+      h('div', { className: 'cs-dialog__head' }, h('h2', null, openLabel)),
+      h('div', { className: 'cs-dialog__body', style: { overflowY: 'auto', maxHeight: '65vh' } },
+        state.phase === 'choose' ? h('p', null, tr('在原浏览器日历中点击“设置 → 数据 → 导出日程”，保存 data.json，然后在这里选择文件。原文件和已有插件数据都会保留。', 'In the original browser calendar, open Settings → Data → Export schedule. Save data.json, then select it here. Your original file and existing plugin data are retained.')) : null,
+        data && state.phase !== 'success' ? h('div', null,
+          h('p', null, state.fileName),
+          h('p', null, tr('找到 ', 'Found ') + data.cases.length + tr(' 个个案，', ' cases, ') + ['events', 'supervisionEvents', 'customEvents'].reduce((n, k) => n + (data[k] || []).length, 0) + tr(' 条日程，', ' sessions, ') + ['series', 'supervisionSeries', 'customSeries'].reduce((n, k) => n + (data[k] || []).length, 0) + tr(' 项循环计划。', ' recurring plans.')),
+          h('p', null, tr('模板和文件中包含的设置也会保留。系统会先自动备份，再合并；相同记录不会重复添加，不同内容保留为待确认项。', 'Templates and included settings are retained. A verified backup is created before merging. Identical records are skipped; different values remain available for review.')),
+        ) : null,
+        busy ? h('p', { role: 'status' }, state.phase === 'reading' ? tr('正在检查文件…', 'Checking file…') : tr('正在备份并恢复，请稍候…', 'Backing up and restoring. Please wait…')) : null,
+        state.phase === 'error' ? h('div', { role: 'alert' },
+          h('p', null, tr('本次恢复未完成，原数据与文件均已保留，可以重试。', 'Restore did not finish. Original data and files are retained. You can retry.')),
+          h('p', null, state.error),
+        ) : null,
+        state.phase === 'success' ? h('div', null,
+          h('h3', { role: 'status' }, tr('恢复完成', 'Restore complete')),
+          h('p', null, tr('新增 ', 'Added ') + (summary?.added || 0) + tr(' 条记录；', ' records; ') + (summary?.duplicates || 0) + tr(' 条相同记录已跳过。', ' identical records skipped.')),
+          h('p', null, tr('自动备份：', 'Automatic backup: ') + state.result.backupPath),
+          h('p', null, tr('已保存至本机。跨设备传输请查看 Obsidian Sync 状态。', 'Saved locally. Check Obsidian Sync for cross-device delivery.')),
+          state.result.pendingWrites || state.result.status === 'error' ? h('p', { role: 'alert' }, tr('部分同步文件尚未写入，修改已保存在本地恢复日志中，请在高级设置检查错误并重试。', 'Some shared files are still pending. Edits are retained in local recovery journals. Check errors and retry in Advanced settings.')) : null,
+          h(SimpleConflicts, { conflicts: info.conflicts, onResolve }),
+        ) : null,
+      ),
+      h('div', { className: 'cs-dialog__foot' },
+        state.phase === 'choose' || (state.phase === 'error' && !data) ? button(tr('选择浏览器导出的文件', 'Choose browser export'), onChoose, { 'data-recovery-choose': true }) : null,
+        state.phase === 'preview' || (state.phase === 'error' && data) ? button(tr('备份并恢复', 'Back up and restore'), onConfirm, { className: 'cs-btn cs-btn--accent', 'data-recovery-confirm': true }) : null,
+        button(state.phase === 'success' ? tr('查看日历 / 稍后处理', 'View calendar / Review later') : tr('取消', 'Cancel'), onClose, { disabled: busy, 'data-recovery-close': true }),
+      ),
+    ));
+  }
+  root.MapCalendarRecoveryUI = { openLabel, RestoreDialog, SimpleConflicts, tr };
+})(window);
 
 </script>
 <script id="obsidian-note-bridge">

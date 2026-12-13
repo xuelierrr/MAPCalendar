@@ -155,7 +155,7 @@
       try {
         const previousDataset = this.snapshot.datasetId || '';
         const result = await this.bridge[name](payload);
-        if (['calendarMigrate', 'calendarConnect'].includes(name) && result.datasetId !== previousDataset) {
+        if (['calendarMigrate', 'calendarConnect', 'calendarImport'].includes(name) && result.datasetId !== previousDataset) {
           // Edits created while this explicit migration was in flight have never been sent.
           // Rebase them onto the chosen source, keeping their recovery IDs and values.
           let parents = result.heads || [];
@@ -173,8 +173,8 @@
             this.applyRebase(planKey, plan);
           }
         }
-        if (['calendarMigrate', 'calendarConnect', 'calendarImport'].includes(name)) this.deferredSnapshot = null;
-        this.accept(result, ['calendarMigrate', 'calendarConnect', 'calendarImport'].includes(name));
+        if (['calendarMigrate', 'calendarConnect', 'calendarImport', 'calendarResolve'].includes(name)) this.deferredSnapshot = null;
+        this.accept(result, ['calendarMigrate', 'calendarConnect', 'calendarImport', 'calendarResolve'].includes(name));
         return result;
       }
       finally { this.busy = false; }

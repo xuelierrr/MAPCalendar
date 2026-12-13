@@ -66,12 +66,12 @@ node scripts/browser-replicas.mjs /tmp/map-calendar-browser-replicas.html
 
 安装包仍是 `main.js`、`manifest.json`、`styles.css`。构建和 Git 推送均不会创建 Release。
 
-当前版本为 `3.0.2`，兼容性映射位于 `versions.json`。验证范围与尚未执行的真实设备检查见 [验证记录](TESTING.md)。当前没有自动清理日志或压缩历史；新增这些功能前必须设计离线设备确认与依赖保留机制。
+当前版本为 `3.0.3`，兼容性映射位于 `versions.json`。验证范围与尚未执行的真实设备检查见 [验证记录](TESTING.md)。当前没有自动清理日志或压缩历史；新增这些功能前必须设计离线设备确认与依赖保留机制。
 
 安装包及校验文件可通过以下命令生成，输出目录必须明确指定：
 
 ```sh
-python3 scripts/package-release.py --output /tmp/MAPcalender-3.0.2
+python3 scripts/package-release.py --output /tmp/MAPcalender-3.0.3
 ```
 
 归档包含 `map-calendar/` 下的三个插件文件、许可和说明文档。源代码与构建脚本以 GitHub 仓库为准；安装归档不包含开发源码。发布流程先上传草稿附件、核对内容及校验和，再发布。
@@ -90,3 +90,5 @@ node scripts/run-browser-tests.mjs
 ```
 
 需先创建 `artifacts` 目录；运行器使用系统 Chrome（可用 `CHROME` 指定路径）、临时配置与 loopback HTTP，同时验证 `file://` 降级。证据保存为 JSON 和截图。原生目录句柄测试使用 OPFS，不代表系统目录选择器、真实 Obsidian 或云端验收。安装归档增加根目录的 `calendar.browser.html`；插件安装仍只用三个插件文件。3.0.2 按维护者明确要求直接在 main 正式发布；尚未执行的测试见 [验收报告](MIGRATION-VALIDATION.md)，不因发布而改记为通过。
+
+`src/recovery-ui.js` 提供简化恢复对话框和普通文字冲突比较，构建时一并内嵌。`calendarImport` 的 `initialize: true` 在宿主串行事务内先校验备份，再初始化、合并和保存，页面无需分步切换来源。新增 `imported` 操作元数据保留导入来源并优先预览已有冲突版本，不删除任何分支；所有设备应更新到相同版本以保持预览一致。

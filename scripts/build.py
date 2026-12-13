@@ -20,19 +20,21 @@ for name in ('sync-core', 'sync-service'):
         raise SystemExit(f'Expected one {marker}')
     module = (root / f'src/{name}.js').read_text(encoding='utf-8')
     source = source.replace(marker, f'(() => {{ const module = {{ exports: {{}} }}; {module}\n return module.exports; }})()')
-for marker in ('<!-- SYNC_CORE -->', '<!-- SYNC_CLIENT -->', '<!-- SYNC_SERVICE -->', '<!-- SYNC_BROWSER -->'):
+for marker in ('<!-- SYNC_CORE -->', '<!-- SYNC_CLIENT -->', '<!-- SYNC_SERVICE -->', '<!-- SYNC_BROWSER -->', '<!-- RECOVERY_UI -->'):
     if html.count(marker) != 1:
         raise SystemExit(f'Expected one {marker}')
 core = (root / 'src/sync-core.js').read_text(encoding='utf-8')
 client = (root / 'src/sync-client.js').read_text(encoding='utf-8')
 service = (root / 'src/sync-service.js').read_text(encoding='utf-8')
 browser = (root / 'src/sync-browser.js').read_text(encoding='utf-8')
-if '</script' in (core + client + service + browser).lower():
+recovery = (root / 'src/recovery-ui.js').read_text(encoding='utf-8')
+if '</script' in (core + client + service + browser + recovery).lower():
     raise SystemExit('Sync modules must not contain a closing script tag')
 html = html.replace('<!-- SYNC_CORE -->', '<script>window.MapCalendarSyncCore = (() => { const module = { exports: {} };' + core + '\nreturn module.exports; })();</script>')
 html = html.replace('<!-- SYNC_CLIENT -->', '<script>\n' + client + '\n</script>')
 html = html.replace('<!-- SYNC_SERVICE -->', '<script>window.MapCalendarSyncService = (() => { const module = { exports: {} };' + service + '\nreturn module.exports.CalendarSyncService; })();</script>')
 html = html.replace('<!-- SYNC_BROWSER -->', '<script>\n' + browser + '\n</script>')
+html = html.replace('<!-- RECOVERY_UI -->', '<script>\n' + recovery + '\n</script>')
 if source.count('__CALENDAR_HTML_BASE64__') != 1:
     raise SystemExit('Expected one calendar placeholder')
 source = source.replace('__CALENDAR_HTML_BASE64__', base64.b64encode(html.encode()).decode())

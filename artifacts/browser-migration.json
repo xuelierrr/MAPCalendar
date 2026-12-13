@@ -15,6 +15,8 @@
       "Migration guide is visible in Settings → Data",
       "Vault authorization entry exists",
       "Import button creates a file input",
+      "Wizard previews file counts without writing any data",
+      "Choose export → preview → backup and restore → complete works in the actual React dialog",
       "UI merge-import preserves the historical source",
       "UI merge-import creates a verified backup",
       "Native directory connection is reported only after verified backup and merge",

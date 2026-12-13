@@ -10,7 +10,7 @@
   "results": [
     {
       "name": "host-smoke",
-      "result": "PASS: embedded React UI rendered; settings, migration with backup, concurrent-version review, and conflict resolution completed through host bridge."
+      "result": "PASS: real host UI completed homepage restore, read-only preview, automatic initialization and backup, calendar return and plain-language conflict resolution without source selection or JSON editing."
     },
     {
       "name": "two-react-replicas",
@@ -33,6 +33,8 @@
           "Migration guide is visible in Settings → Data",
           "Vault authorization entry exists",
           "Import button creates a file input",
+          "Wizard previews file counts without writing any data",
+          "Choose export → preview → backup and restore → complete works in the actual React dialog",
           "UI merge-import preserves the historical source",
           "UI merge-import creates a verified backup",
           "Native directory connection is reported only after verified backup and merge",

@@ -7,3 +7,5 @@ artifacts/github-release-*.json
 artifacts/release-3.0.2/
 artifacts/github-release-stable.py
 artifacts/github-release-prepare.py
+artifacts/*.py
+artifacts/release-3.0.3/

@@ -129,7 +129,7 @@ function reduce(bootstrap, input) {
     for (const m of op.mutations) {
       const key = m.key || m.collection + ':' + m.id;
       const previous = (writers.get(key) || []).filter(w => !descendsFrom(op, w.opId));
-      previous.push({ opId: id, deviceId: op.deviceId || '', mutation: clone(m) });
+      previous.push({ opId: id, deviceId: op.deviceId || '', mutation: clone(m), ...(op.imported === true ? { imported: true } : {}) });
       writers.set(key, previous);
     }
   }
@@ -155,7 +155,8 @@ function reduce(bootstrap, input) {
   for (const [key, versions] of [...writers.entries()].sort(([a], [b]) => compare(a, b))) {
     // Keep a stable preview and retain every concurrent version for explicit resolution.
     versions.sort((a, b) => compare(a.opId, b.opId));
-    finalMutations.push(versions[versions.length - 1].mutation);
+    const existing = versions.filter(v => !v.imported);
+    finalMutations.push((existing.length ? existing[existing.length - 1] : versions[versions.length - 1]).mutation);
     if (versions.length > 1 && !versions.every(v => equal(v.mutation, versions[0].mutation))) conflicts.push({ key, versions });
   }
   data = apply(data, finalMutations);

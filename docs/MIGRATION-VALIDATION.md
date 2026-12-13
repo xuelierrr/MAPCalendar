@@ -1,6 +1,6 @@
 # 浏览器与 Obsidian 数据一致性修复验收
 
-日期：2026-12-13（Asia/Shanghai）。版本：**3.0.2，正式版**。维护者明确要求直接在 main 发布 3.0.2 正式 Release。本次按该授权执行；下列未完成验收仍为 NOT RUN，不因发布而改记通过。
+日期：2026-12-13（Asia/Shanghai）。版本：**3.0.3，正式版**。维护者明确要求直接在 main 发布 3.0.3 正式 Release。本次按该授权执行；下列未完成验收仍为 NOT RUN，不因发布而改记通过。
 
 ## 源码核对
 
@@ -19,13 +19,13 @@
 
 ## 自动化与实际证据
 
-Windows、Node.js 24.24.0、Python 3.9.13、Chrome 158.0.8127.108：**68 项 Node 测试全部通过；4 组真实 Chrome 测试全部通过；入口与 10 段内嵌脚本语法通过；生成文件逐字一致。**最终命令日志与浏览器结果位于 `artifacts/`。Node 测试、构建结果、浏览器版本与具体结果以这些文件为准；不能把旧版 `docs/TESTING.md` 的历史验证当作本次验收。
+Windows、Node.js 24.24.0、Python 3.9.13、Chrome 158.0.8127.108：**73 项 Node 测试全部通过；4 组真实 Chrome 测试全部通过；入口与 11 段内嵌脚本语法通过；生成文件逐字一致。**最终命令日志与浏览器结果位于 `artifacts/`。Node 测试、构建结果、浏览器版本与具体结果以这些文件为准；不能把旧版 `docs/TESTING.md` 的历史验证当作本次验收。
 
-- `artifacts/node-tests.txt`：68 项 Node 测试的逐项原始输出。
+- `artifacts/node-tests.txt`：73 项 Node 测试的逐项原始输出。
 - `artifacts/build-check.txt`：生成文件一致性及脚本解析输出。
 - `artifacts/browser-results.json`：Chrome 实际版本与四组测试完整结果。
 - `artifacts/browser-migration.png`、`artifacts/browser-file-fallback.png`、`artifacts/host-smoke.png`、`artifacts/two-react-replicas.png`：对应实际页面截图。
-- `artifacts/release-3.0.2/`：3.0.2 正式发布附件、安装 ZIP、浏览器页面和 SHA256SUMS。
+- `artifacts/release-3.0.3/`：3.0.3 正式发布附件、安装 ZIP、浏览器页面和 SHA256SUMS。
 
 执行方式：
 
@@ -85,4 +85,8 @@ python scripts/package-release.py --output artifacts/release-beta
 - 损坏、重复 ID 或会在标准化中丢记录的旧格式会停止迁移并保留原文；没有真实样本证明支持所有历史格式。
 - 历史日志、候选及备份不自动清理，长期使用会占用磁盘 / 浏览器配额。配额不足时停止保存并明确报错。
 
-维护者已明确要求正式发布 3.0.2。本次按授权执行，保留全部未完成验收记录，不将发布等同于完整设备验收通过。
+维护者已明确要求正式发布 3.0.3。本次按授权执行，保留全部未完成验收记录，不将发布等同于完整设备验收通过。
+
+## 3.0.3 简化恢复专项
+
+新增自动初始化和恢复的单事务测试、逐写入边界中断恢复测试、备份失败时草稿不变、重复统计、导入冲突保留已有预览和删除状态，以及初始化期间编辑重建因果关系。真实宿主 React 测试从空日历首页完成选择文件、只读预览、自动初始化与备份、成功返回日历、普通文字冲突处理，不选择数据源或编辑 JSON。浏览器测试也通过新的实际向导导入。独立外部审查及真实 Sync、移动设备验收仍为 NOT RUN。

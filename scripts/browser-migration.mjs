@@ -43,14 +43,20 @@ const test = async function () {
     const created = document.createElement.bind(document); let input;
     document.createElement = (...args) => { const el = created(...args); if (args[0] === 'input') { input = el; el.click = () => {}; } return el; };
     const imported = { cases: [], events: [], customEvents: [{ id: 'ui-import', date: '2026-12-14', start: '15:00', title: 'UI import', durationMinutes: 60 }], customSeries: [] };
-    const originalConfirm = window.confirm; window.confirm = () => true;
-    [...document.querySelectorAll('button')].find(b => ['Import data.json', '导入 data.json'].includes(b.textContent.trim())).click();
+    const beforePreview = Object.keys(localStorage).filter(k => k.includes('/ops/')).length;
+    [...document.querySelectorAll('button')].find(b => ['Restore browser data', '恢复浏览器数据'].includes(b.textContent.trim())).click();
+    await until(() => document.querySelector('[data-recovery-choose]'));
+    document.querySelector('[data-recovery-choose]').click();
     document.createElement = created;
     check(Boolean(input), 'Import button creates a file input');
     const transfer = new DataTransfer(); transfer.items.add(new File([JSON.stringify(imported)], 'data.json', { type: 'application/json' }));
     input.files = transfer.files; input.dispatchEvent(new Event('change'));
+    await until(() => document.querySelector('[data-recovery-phase="preview"]'));
+    check(Object.keys(localStorage).filter(k => k.includes('/ops/')).length === beforePreview, 'Wizard previews file counts without writing any data');
+    document.querySelector('[data-recovery-confirm]').click();
     await until(() => [...Object.keys(localStorage)].some(k => k.includes('/ops/') && localStorage.getItem(k).includes('ui-import')));
-    window.confirm = originalConfirm;
+    await until(() => document.querySelector('[data-recovery-phase="success"]'));
+    check(true, 'Choose export → preview → backup and restore → complete works in the actual React dialog');
     check(localStorage.getItem('dsh.consultation-schedule.v2') === originalLegacy, 'UI merge-import preserves the historical source');
     check(Object.keys(localStorage).some(k => k.includes('/sync-backups/') && localStorage.getItem(k).includes('before-merge-import')), 'UI merge-import creates a verified backup');
     // Native filesystem handle APIs, backed by OPFS. No permissions or cloud service simulated here.

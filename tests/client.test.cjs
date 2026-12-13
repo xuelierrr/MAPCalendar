@@ -113,3 +113,12 @@ test('Vault reauthorization is possible with a durable pending queue and retains
  await f.client.action('calendarConnect',{});
  assert.deepEqual(f.client.queue[0],command);assert.equal(f.client.exportData().events[0].id,'pending');
 });
+
+test('guided import rebases edits made during first initialization',async()=>{
+ const f=fixture();await f.client.start({});const gate=deferred();f.bridge.calendarImport=()=>gate.promise;
+ const work=f.client.action('calendarImport',{initialize:true});await pause();
+ f.client.change({cases:[],events:[{id:'local'}]});
+ gate.resolve({...f.snapshot(),datasetId:'initialized',heads:['initial-base'],data:{cases:[],events:[{id:'browser'}]}});await work;
+ assert.equal(f.client.queue[0].datasetId,'initialized');assert.deepEqual(f.client.queue[0].parents,['initial-base']);
+ assert.deepEqual(f.data.events.map(v=>v.id).sort(),['browser','local']);
+});

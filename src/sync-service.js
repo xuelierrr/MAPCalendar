@@ -299,12 +299,14 @@ class CalendarSyncService {
     });
   }
   migrate(sourceId) {
-    return this.serial(async () => {
+    return this.serial(() => this.migrateData(sourceId));
+  }
+  async migrateData(sourceId, incoming = null) {
       await this.refresh();
       if (this.errors.length) throw new Error('请先处理同步读取错误，迁移未执行');
       const selectedData = this.sourceData(sourceId);
       this.core.validateData(selectedData);
-      const backupPath = await this.backup('before-migration');
+      const backupPath = await this.backup('before-migration', incoming);
       const sources = [selectedData, this.state.draft, ...this.state.candidates.map(c => c.data),
         ...this.state.bootstraps.map(b => {
           const r = this.reduce(b);
@@ -328,6 +330,7 @@ class CalendarSyncService {
         if (histories.some(r => r.pending.length)) throw new Error('初始化依赖尚未到齐，请稍后重试');
       }
       for (const data of sources) this.mergeData(data);
+      const restoreSummary = incoming ? this.mergeData(incoming) : null;
       // Keep unselected datasets and their queued writes locally for recovery; do not send
       // unbound legacy operations into a new, unrelated dataset.
       const datasetId = this.reduce().datasetId;
@@ -338,8 +341,7 @@ class CalendarSyncService {
       this.state.draftDirty = false;
       await this.persist();
       await this.flush();
-      return { ...this.snapshot(), backupPath };
-    });
+      return { ...this.snapshot(), backupPath, ...(restoreSummary ? { restoreSummary } : {}) };
   }
   mergeData(data) {
     const reduced = this.reduce();
@@ -347,21 +349,30 @@ class CalendarSyncService {
     for (const [mutations, parents] of [[plan.additions, reduced.heads], [plan.retained, []], [plan.contested, []]]) {
       if (!mutations.length) continue;
       const op = { protocolVersion: 3, opId: this.uuid(), datasetId: reduced.datasetId,
-        parents, mutations, deviceId: this.state.deviceId, createdAt: this.now() };
+        parents, mutations, deviceId: this.state.deviceId, createdAt: this.now(),
+        ...(mutations === plan.contested ? { imported: true } : {}) };
       this.core.validateOp(op);
       this.state.ops.push(op); this.state.outbox.push({ kind: 'op', value: op });
     }
+    const added = plan.additions.filter(m => m.collection).length;
+    const different = plan.contested.filter(m => m.collection).length;
+    const total = this.core.COLLECTIONS.reduce((n, key) => n + (data[key] || []).length, 0);
+    return { added, duplicates: total - added - different, different };
   }
-  importData({ data }) {
+  importData({ data, initialize = false }) {
     return this.serial(async () => {
       this.core.validateData(data);
       await this.refresh();
+      if (initialize && this.needsChoice()) {
+        const sourceId = this.sourceData('current') ? 'current' : 'bootstrap:' + this.state.bootstraps[0]?.bootstrapId;
+        return this.migrateData(sourceId, data);
+      }
       const reduced = this.reduce();
       if (this.errors.length || this.needsChoice() || !reduced || reduced.pending.length) throw new Error('请先完成初始化并处理同步读取错误或缺失依赖');
       const backupPath = await this.backup('before-merge-import', data);
-      this.mergeData(data);
+      const restoreSummary = this.mergeData(data);
       await this.persist(); await this.flush();
-      return { ...this.snapshot(), backupPath };
+      return { ...this.snapshot(), backupPath, restoreSummary };
     });
   }
   resolve({ key, opId, expectedVersions, mutation }) {

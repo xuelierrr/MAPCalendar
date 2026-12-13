@@ -162,3 +162,59 @@ test('browser recovery export preserves raw journals and unmatched queues withou
   assert.equal(archive.values['dsh.consultation-schedule.v1'],'invalid-but-preserved');
   assert(!Object.hasOwn(archive.values,'unrelated-secret'));
 });
+
+test('guided restore initializes and merges all sources in one backed-up transaction', async () => {
+  const adapter = new BrowserStorageAdapter(new MemoryStorage()), service = make(adapter);
+  await service.open({ data: { ...empty(), events: [{ id: 'local' }] } });
+  service.addCandidate('old', 'old', { ...empty(), events: [{ id: 'legacy' }] });
+  const incoming = { ...empty(), events: [{ id: 'browser' }, { id: 'local' }] };
+  const result = await service.importData({ data: incoming, initialize: true });
+  assert.equal(result.needsChoice, false);
+  assert.deepEqual(result.data.events.map(v => v.id).sort(), ['browser', 'legacy', 'local']);
+  assert.deepEqual(result.restoreSummary, { added: 1, duplicates: 1, different: 0 });
+  assert.deepEqual(JSON.parse(await adapter.read(result.backupPath)).incoming, incoming);
+  const repeat = await service.importData({ data: incoming, initialize: true });
+  assert.deepEqual(repeat.restoreSummary, { added: 0, duplicates: 2, different: 0 });
+});
+
+test('guided initialization interrupted at each write boundary retains all original and incoming records', async () => {
+  const incoming = { ...empty(), events: [{ id: 'browser' }] };
+  async function fresh() {
+    const adapter = new BrowserStorageAdapter(new MemoryStorage()), service = make(adapter);
+    await service.open({ data: { ...empty(), events: [{ id: 'local' }] } });
+    return { adapter, service };
+  }
+  const probe = await fresh(); let writes = 0; const probeWrite = probe.adapter.write.bind(probe.adapter);
+  probe.adapter.write = async (...args) => { writes++; return probeWrite(...args); };
+  await probe.service.importData({ data: incoming, initialize: true });
+  for (let boundary = 1; boundary <= writes; boundary++) {
+    const { adapter, service } = await fresh(); let count = 0; const write = adapter.write.bind(adapter);
+    adapter.write = async (...args) => { if (++count === boundary) throw Error('interrupted'); return write(...args); };
+    try { await service.importData({ data: incoming, initialize: true }); } catch (_) {}
+    adapter.write = write; const restarted = make(adapter); await restarted.tick();
+    const result = await restarted.importData({ data: incoming, initialize: true });
+    assert.deepEqual(result.data.events.map(v => v.id).sort(), ['browser', 'local'], 'boundary ' + boundary);
+  }
+});
+
+test('imported conflicts keep the existing preview including deletion until explicitly resolved', async () => {
+  const { service } = await fixture({ ...empty(), events: [{ id: 'e', title: 'existing' }] });
+  let result = await service.importData({ data: { ...empty(), events: [{ id: 'e', title: 'browser' }] } });
+  assert.equal(result.data.events[0].title, 'existing');
+  const conflict = result.conflicts[0], browser = conflict.versions.find(v => v.imported);
+  assert.equal(browser.mutation.value.title, 'browser');
+  result = await service.resolve({ key: conflict.key, opId: browser.opId, expectedVersions: conflict.versions.map(v => v.opId) });
+  assert.equal(result.data.events[0].title, 'browser'); assert.equal(result.conflicts.length, 0);
+  await edit(service, 'delete-preview', [{ collection: 'events', id: 'e', deleted: true }]);
+  result = await service.importData({ data: { ...empty(), events: [{ id: 'e', title: 'browser' }] } });
+  assert.equal(result.data.events.length, 0); assert.equal(result.conflicts.length, 1);
+});
+
+test('guided initialization backup verification failure leaves the complete draft unchanged', async () => {
+  const adapter = new BrowserStorageAdapter(new MemoryStorage()), service = make(adapter);
+  await service.open({ data: { ...empty(), events: [{ id: 'local' }] } });
+  const before = core.clone(service.state), read = adapter.read.bind(adapter);
+  adapter.read = async p => p.includes('/sync-backups/') ? 'bad backup' : read(p);
+  await assert.rejects(service.importData({ data: { ...empty(), events: [{ id: 'browser' }] }, initialize: true }), /备份/);
+  assert.deepEqual(service.state, before);
+});
