@@ -36,5 +36,5 @@ with zipfile.ZipFile(output / archive, 'w', compression=zipfile.ZIP_DEFLATED, co
         zipped.writestr(info, path.read_bytes())
 assets.append(archive)
 checksums = ''.join(f'{hashlib.sha256((output / name).read_bytes()).hexdigest()}  {name}\n' for name in sorted(assets))
-(output / 'SHA256SUMS').write_text(checksums, encoding='utf-8')
+(output / 'SHA256SUMS').write_bytes(checksums.encode('utf-8'))
 print(f'Packaged {manifest["version"]}: {output}')

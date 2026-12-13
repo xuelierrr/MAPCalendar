@@ -12,17 +12,18 @@
   "releaseChannel": "prerelease",
   "stableReleaseGate": "BLOCKED pending real-device acceptance and independent external review",
   "sha256": {
-    "calendar.html": "89767cad57d6d02b8ad1ab865a280302e9e43448baec95760a27026bff5f7efb",
-    "main.js": "77e30ccb9ab2f94b601ca8a92ef3292b93c10100689468dcb6e75e4b16a139a3",
-    "calendar.browser.html": "827feada673f6c76f2ff94269ae8023d68f2b509fe0f5415f67ba5f47ce945f3",
-    "manifest.json": "0dd10917d1acbd3a3e3309855cbfc4034180c2c258b4cc3a3724ca136b1233d5",
-    "styles.css": "38f644dd9c9914e863f033dd7703cad2cc4e731c69204223ab95e87e20938965",
-    "scripts/build.py": "718c201d9a910baed38282003602cda6c577281b4b3ff26acfc5e9796d402add",
-    "scripts/package-release.py": "aa25817c76f63370574d0c31ecc9a96b7a6d562d8444405034f1b862eb3dc67f",
-    "src/plugin.js": "857c788668c1b2a35cc3f445df9f4406060ea9f01177e6409814a2a4ff599c51",
+    "calendar.html": "0954089548d38f05ca15f3a75812ac4bb781174070c0b7cc2f41aaea7be571c8",
+    "main.js": "bb4eb0889d2a828100fa06c8c65bae08f038732349b744840ccf3d826945eb58",
+    "calendar.browser.html": "1eebd1c2510f6aecfad231e774218545c1250c0d7c9d39a056d3bbba5d00df4c",
+    "manifest.json": "d622721245a3753e286dd9eaa94f43aaf77ec1a5cf30ab85c36dc4203b33bf0e",
+    "styles.css": "8953558a12584b1b1d83ce5113a7518c7f59bd3c53260de5f1613a5342ce2670",
+    "scripts/build.py": "5d739527ec9c9cf186b4fe0819c7b6fcf116b334b73cc8e1d40e64e727df0631",
+    "scripts/package-release.py": "02d864fc714d021a1e8dc702a852de1ca9ce10fb505e7a63afaa5afc2e7c8fbd",
+    "src/plugin.js": "efa185a038cc506b66fac8e99957216b986e411e7993b9101451315069f0b660",
     "src/sync-browser.js": "1ee586b71b0cf802c256334d7369b38ca7223e70d0d245217b8951ad29c170fd",
-    "src/sync-client.js": "9681a280718d22fe4070686e1dc50b4466967aab8c727ad6c2379be6c3d383f3",
-    "src/sync-core.js": "c03af5ebe46e76ec8580af24862b422959ad8029609b58d3170158bcd4cf212c",
-    "src/sync-service.js": "731c0d077900ec1a1cbd7b15d4cc169e865535f695aa49f5c6e507b6f9e82e09"
+    "src/sync-client.js": "681f211c90cdc40181ac4a30fb48a0878313661ddcb236e73f3e17972d49e3f5",
+    "src/sync-core.js": "3a4cd67b12c10e10c84d8fff879d10f6edb58c1a116f851669ec0d581347785e",
+    "src/sync-service.js": "dcc6400030e67ea34f223c25427e145dd217fb1b115315df8bf9c8eafcbc3e7f",
+    ".gitattributes": "8d75fbed0329d55480242ea79c61cbdd3da312c700298bfba9572b81ec325cc6"
   }
 }

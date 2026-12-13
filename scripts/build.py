@@ -43,6 +43,6 @@ if args.check:
         raise SystemExit('calendar.browser.html is stale; run python3 scripts/build.py')
     print('main.js and calendar.browser.html match all sources')
 else:
-    (root / 'main.js').write_text(source, encoding='utf-8')
-    (root / 'calendar.browser.html').write_text(html, encoding='utf-8')
+    (root / 'main.js').write_bytes(source.encode('utf-8'))
+    (root / 'calendar.browser.html').write_bytes(html.encode('utf-8'))
     print('Built main.js from src/plugin.js, calendar.html, and sync modules')
