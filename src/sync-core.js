@@ -161,6 +161,29 @@ function reduce(bootstrap, input) {
   data = apply(data, finalMutations);
   const parentIds = new Set(ordered.flatMap(op => op.parents));
   const heads = ordered.map(op => op.opId).filter(id => !parentIds.has(id)).sort();
-  return { data, heads, conflicts, pending, applied: ordered.length, datasetId };
+  return { data, heads, conflicts, pending, applied: ordered.length, datasetId,
+    registers: [...writers.entries()].map(([key, versions]) => ({ key, versions })) };
 }
-module.exports = { compare, uuid, COLLECTIONS, SINGLETONS, clone, canonical, equal, diff, snapshotMutations, apply, validateData, validateMutation, validateOp, reduce };
+// Import only what is present. Absence in a backup never means deletion.
+// Different values become concurrent v3 branches, including edits against tombstones.
+function mergePlan(current, incoming, registers = []) {
+  validateData(current); validateData(incoming);
+  const versions = new Map(registers.map(r => [r.key, r.versions.map(v => v.mutation)]));
+  const additions = [], retained = [], contested = [];
+  for (const mutation of diff({}, incoming)) {
+    const key = mutation.key || mutation.collection + ':' + mutation.id;
+    const value = mutation.key ? current[mutation.key] : (current[mutation.collection] || []).find(v => v.id === mutation.id);
+    const baseline = value === undefined ? (mutation.key ? null : { collection: mutation.collection, id: mutation.id, deleted: true }) :
+      mutation.key ? { key: mutation.key, value: clone(value) } : { collection: mutation.collection, id: mutation.id, value: clone(value) };
+    const known = versions.get(key) || (value === undefined ? [] : [baseline]);
+    if (known.some(v => equal(v, mutation))) continue;
+    if (!known.length && value === undefined) additions.push(mutation);
+    else {
+      contested.push(mutation);
+      // Existing conflict branches must remain concurrent; never collapse them on import.
+      if (!versions.has(key) && baseline) retained.push(baseline);
+    }
+  }
+  return { additions, retained, contested };
+}
+module.exports = { compare, uuid, COLLECTIONS, SINGLETONS, clone, canonical, equal, diff, snapshotMutations, apply, validateData, validateMutation, validateOp, reduce, mergePlan };

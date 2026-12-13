@@ -1,0 +1,16 @@
+{
+  "name": "browser-file-fallback",
+  "result": {
+    "status": "PASS",
+    "checks": [
+      "file:// build renders real React UI",
+      "Unsupported showDirectoryPicker displays JSON migration guidance",
+      "Independent storage remains visibly identified"
+    ],
+    "capabilities": {
+      "secureContext": true,
+      "webLocks": true,
+      "indexedDB": true
+    }
+  }
+}

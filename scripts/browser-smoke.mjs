@@ -25,7 +25,7 @@ async function run(){
  ([...doc.querySelectorAll('button')].find(b=>b.textContent.trim()==='数据'||b.textContent.trim()==='Data')).click();
  const radio=await until(()=>doc.querySelector('input[name="sync-source"]'));radio.click();await wait(100);
  frame.contentWindow.confirm=()=>true;
- const migrate=findButton('备份并使用')||findButton('Back up and use');if(!migrate||migrate.disabled)throw Error('Migration action missing');migrate.click();
+ const migrate=findButton('备份并合并')||findButton('Back up and merge');if(!migrate||migrate.disabled)throw Error('Migration action missing');migrate.click();
  await until(()=>host.state?.selected);await wait(200);
  if(smokeErrors.length)throw Error(smokeErrors.join('\\n'));
  if(!doc.querySelector('.cs-syncv3')) { (findButton('设置')||findButton('Settings')).click(); await until(()=>[...doc.querySelectorAll('button')].some(b=>b.textContent.trim()==='数据'||b.textContent.trim()==='Data')); ([...doc.querySelectorAll('button')].find(b=>b.textContent.trim()==='数据'||b.textContent.trim()==='Data')).click(); await wait(100); }

@@ -42,13 +42,13 @@ test('separate filesystem Vaults sync only shared JSON and preserve all calendar
 test('late bootstrap never replaces a locally edited initialization draft',async t=>{
  const a=await device(t,'A'),b=await device(t,'B');await seed(a,{...empty(),events:[{id:'remote'}]});await b.service.open({data:empty()});await commit(b,'draft',[add('local')]);await deliver(a,b);
  const state=await b.service.tick();assert(state.needsChoice);assert.deepEqual(state.data.events.map(e=>e.id),['local']);
- await b.service.migrate('current');const [synced]=await converge([a,b]);assert.deepEqual(synced.data.events.map(e=>e.id),['local']);
+ await b.service.migrate('current');const [synced]=await converge([a,b]);assert.deepEqual(synced.data.events.map(e=>e.id).sort(),['local','remote']);
 });
-test('simultaneous different source choices share one anchor and expose conflicting choices',async t=>{
+test('simultaneous migration choices share one anchor and merge distinct records without deletion',async t=>{
  const a=await device(t,'A'),b=await device(t,'B');await seed(a,{...empty(),events:[{id:'A'}]});await seed(b,{...empty(),events:[{id:'B'}]});const aSource='bootstrap:'+a.service.state.selected,bSource='bootstrap:'+b.service.state.selected;
  await deliver(a,b);await deliver(b,a);await a.service.tick();await b.service.tick();await a.service.migrate(aSource);await b.service.migrate(bSource);
  assert.equal(a.service.state.selected,b.service.state.selected);
- const [state]=await converge([a,b]);assert.equal(state.conflicts.length,2);
+ const [state]=await converge([a,b]);assert.equal(state.conflicts.length,0);assert.deepEqual(state.data.events.map(e=>e.id).sort(),['A','B']);
  while(a.service.snapshot().conflicts.length){const c=a.service.snapshot().conflicts[0],v=c.versions.find(v=>!v.mutation.deleted);await a.service.resolve({key:c.key,opId:v.opId,expectedVersions:c.versions.map(x=>x.opId)});}
  const [resolved]=await converge([a,b]);assert.deepEqual(resolved.data.events.map(e=>e.id).sort(),['A','B']);assert.equal(resolved.conflicts.length,0);
 });

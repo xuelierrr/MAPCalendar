@@ -1,0 +1,4 @@
+{
+  "name": "host-smoke",
+  "result": "PASS: embedded React UI rendered; settings, migration with backup, concurrent-version review, and conflict resolution completed through host bridge."
+}

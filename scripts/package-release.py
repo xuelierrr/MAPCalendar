@@ -13,16 +13,17 @@ parser.add_argument('--output', required=True, type=Path)
 args = parser.parse_args()
 root = Path(__file__).resolve().parent.parent
 subprocess.run([sys.executable, str(root / 'scripts/build.py'), '--check'], check=True)
-manifest = json.loads((root / 'manifest.json').read_text())
+manifest = json.loads((root / 'manifest.json').read_text(encoding='utf-8'))
 output = args.output.resolve()
 output.mkdir(parents=True, exist_ok=True)
-assets = ['main.js', 'manifest.json', 'styles.css', 'README.md']
+assets = ['main.js', 'manifest.json', 'styles.css', 'README.md', 'calendar.browser.html']
 for name in assets:
     shutil.copyfile(root / name, output / name)
 shutil.copyfile(root / 'docs/SYNC.md', output / 'SYNC.md')
 assets.append('SYNC.md')
 archive = f'MAPcalender-{manifest["version"]}.zip'
 entries = {f'map-calendar/{name}': root / name for name in ('main.js', 'manifest.json', 'styles.css')}
+entries['calendar.browser.html'] = root / 'calendar.browser.html'
 for name in ('README.md', 'LICENSE.md', 'CHANGELOG.md'):
     entries[name] = root / name
 for path in sorted((root / 'docs').glob('*.md')):
@@ -35,5 +36,5 @@ with zipfile.ZipFile(output / archive, 'w', compression=zipfile.ZIP_DEFLATED, co
         zipped.writestr(info, path.read_bytes())
 assets.append(archive)
 checksums = ''.join(f'{hashlib.sha256((output / name).read_bytes()).hexdigest()}  {name}\n' for name in sorted(assets))
-(output / 'SHA256SUMS').write_text(checksums)
+(output / 'SHA256SUMS').write_text(checksums, encoding='utf-8')
 print(f'Packaged {manifest["version"]}: {output}')

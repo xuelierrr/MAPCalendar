@@ -2,7 +2,7 @@
 
 Obsidian 咨询日程插件，支持桌面端、iPhone 和 iPad。提供咨询与初筛、督导、自定义活动、循环安排、个案管理、笔记创建、目标结算及个性化设置。
 
-当前版本为 **3.0.1**，包含 Obsidian Sync 同步修复。安装包与更新说明见 [GitHub Release](https://github.com/xuelierrr/MAPCalendar/releases/tag/3.0.1)。
+当前测试版本为 **3.0.2-beta.1（预发布）**，经维护者确认开放用户测试；稳定版仍为 3.0.1。测试版安装包与说明见 [GitHub Release](https://github.com/xuelierrr/MAPCalendar/releases/tag/3.0.2-beta.1)。升级前先导出浏览器和插件数据，并备份 Vault；真实 Obsidian Sync、系统目录授权和移动设备验收尚未完成。
 
 ## 安装
 
@@ -30,7 +30,7 @@ Obsidian 咨询日程插件，支持桌面端、iPhone 和 iPad。提供咨询�
 3. 确认 `MAPcalender` 文件夹未被排除。
 4. 安装并启用相同的修复版本；如需 Sync 同时分发插件，也开启对应的社区插件同步选项。
 
-首次升级时，在日历 **设置 → 数据** 中选择数据来源。可以先导出各来源的 `data.json` 核对内容，再点击“备份并使用所选来源”。其他设备应先等待同步文件到达；不要在文件尚未到达时反复初始化。
+首次升级时，在日历 **设置 → 数据** 中选择数据来源。可以先导出各来源的 `data.json` 核对内容，再点击“备份并合并所有来源”。其他设备应先等待同步文件到达；不要在文件尚未到达时反复初始化。
 
 - 不同记录的并发修改会合并。
 - 同一记录或同一组设置的并发修改，会在设置中显示双方版本，可选择一个或编辑合并。
@@ -61,13 +61,13 @@ MAPcalender 数据备份 Data Backup YYYY-MM-DD HH-mm/
 └─ 数据说明 Data Notes.md
 ```
 
-恢复时使用 **设置 → 数据 → 导入 data.json**。导入会替换当前日程与设置，相关修改会同步到其他设备；请先导出当前数据。
+恢复时使用 **设置 → 数据 → 导入 data.json**。先自动备份并校验，再按记录 ID 合并：相同内容去重，不删除文件中未包含的已有记录；同 ID 不同内容、删除与导入、不同设置均保留为待处理冲突。解决结果继续通过 v3 日志同步。
 
 插件目录的 `data.json` 仅是首次迁移候选。手动替换它不会覆盖已建立的同步日志，不再作为日常恢复方式。迁移前及解决冲突前会在插件目录的 `sync-backups/` 中生成校验过的本地备份。
 
 ## 开发
 
-`calendar.html` 为实际页面源码；`src/plugin.js` 为宿主源码；`src/sync-*.js` 为同步模块。`main.js` 是生成文件。
+`calendar.html` 为实际页面源码；`src/plugin.js` 为宿主源码；`src/sync-*.js` 为同步模块。`main.js` 和 `calendar.browser.html` 是生成文件。开发源码 `calendar.html` 直接打开时提供原缓存导出入口；日常浏览器使用构建产物或插件的“在浏览器打开”。
 
 ```sh
 python3 scripts/build.py
@@ -75,12 +75,14 @@ node scripts/check.mjs
 node scripts/test.mjs
 ```
 
-构建不依赖 npm 包或网络。React 18.3.1、ReactDOM 18.3.1 与页面全部内嵌；发布包仍只有三个插件文件。详见 [开发说明](docs/DEVELOPMENT.md)、[验证记录与设备验收](docs/TESTING.md) 和 [更新记录](CHANGELOG.md)。
+构建不依赖 npm 包或网络。React 18.3.1、ReactDOM 18.3.1 与页面全部内嵌；发布包仍只有三个插件文件。浏览器迁移及授权步骤见 [迁移指南](docs/BROWSER-MIGRATION.md)。详见 [开发说明](docs/DEVELOPMENT.md)、[验证记录与设备验收](docs/TESTING.md) 和 [更新记录](CHANGELOG.md)。
 
 ## 当前边界
 
 - 已完成自动化测试与浏览器消息桥验证；已验证独立文件系统副本及两个真实 React 界面的往返同步；未执行真实 Obsidian 账号的桌面、iOS、Android 云端验收。
-- “在浏览器打开”使用独立的本机存储，没有 Obsidian 消息桥；跨设备编辑请在 Obsidian 内进行。
+- “在浏览器打开”以及构建产物 `calendar.browser.html` 共用 v3 引擎。未授权时明确显示独立存储；授权同一 Vault 根目录后使用同一 `MAPcalender/sync-v3/`。浏览器没有 Obsidian 笔记消息桥，笔记功能仍需在插件内操作。
 - 日志暂不自动压缩或清理，避免离线设备依赖的操作被提前删除。不要手动删除 `sync-v3` 中的历史操作。
-- 多份初始化数据需要明确选择完整来源，不会自动猜测或拼接。未选来源保留在原文件与迁移备份中。
+- 多份初始化先备份再按 ID 合并；不会按姓名猜测去重，不同内容必须处理冲突。原文件及历史日志保留。
 - 本次未修改 `LICENSE.md`；使用与分发仍遵循仓库现有许可。
+
+本次修复的测试证据、二次审查及 P0 发布阻断项见 [验收报告](docs/MIGRATION-VALIDATION.md)。

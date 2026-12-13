@@ -1,0 +1,69 @@
+{
+  "browser": {
+    "protocolVersion": "1.3",
+    "product": "Chrome/158.0.8127.108",
+    "revision": "@5ff9b21a37fbc784561076fb23670ae4694bb605",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+    "jsVersion": "15.8.62.84"
+  },
+  "success": true,
+  "results": [
+    {
+      "name": "host-smoke",
+      "result": "PASS: embedded React UI rendered; settings, migration with backup, concurrent-version review, and conflict resolution completed through host bridge."
+    },
+    {
+      "name": "two-react-replicas",
+      "result": "PASS: two sandboxed embedded React UIs exchanged a custom event through separate Vault stores; a real edit form on B saved and appeared on A with identical data."
+    },
+    {
+      "name": "browser-migration",
+      "result": {
+        "status": "PASS",
+        "checks": [
+          "Both v1 and v2 browser storage histories are migrated without clearing either key",
+          "Real React renders without uncaught errors",
+          "Standalone mode is visibly identified",
+          "Legacy storage remains byte-for-byte unchanged",
+          "Original browser history has a verified pre-normalization backup",
+          "Same-name cases and dormant recurring plans survive normalization",
+          "Import preparation preserves every original value and setting",
+          "Lossy or malformed normalization is rejected before import",
+          "Settings action exists",
+          "Migration guide is visible in Settings → Data",
+          "Vault authorization entry exists",
+          "Import button creates a file input",
+          "UI merge-import preserves the historical source",
+          "UI merge-import creates a verified backup",
+          "Native directory connection is reported only after verified backup and merge",
+          "Browser and Vault histories merge through real FileSystemDirectoryHandle APIs",
+          "Connection backup is a real verified filesystem file",
+          "Independent host reads browser v3 operations from native filesystem",
+          "Concurrent native filesystem edits retain both conflict versions",
+          "Reload retains Vault data and explicitly requires reauthorization",
+          "Disconnected Vault writes are rejected, never reported as saved",
+          "Reauthorization restores the original journal and unresolved conflicts",
+          "IndexedDB persists the directory identity for exact journal recovery",
+          "No uncaught errors after import, connection, replay or reauthorization"
+        ],
+        "errors": []
+      }
+    },
+    {
+      "name": "browser-file-fallback",
+      "result": {
+        "status": "PASS",
+        "checks": [
+          "file:// build renders real React UI",
+          "Unsupported showDirectoryPicker displays JSON migration guidance",
+          "Independent storage remains visibly identified"
+        ],
+        "capabilities": {
+          "secureContext": true,
+          "webLocks": true,
+          "indexedDB": true
+        }
+      }
+    }
+  ]
+}
