@@ -2,7 +2,7 @@
 
 Obsidian 咨询日程插件，支持桌面端、iPhone 和 iPad。提供咨询与初筛、督导、自定义活动、循环安排、个案管理、笔记创建、目标结算及个性化设置。
 
-当前测试版本为 **3.0.2-beta.1（预发布）**，经维护者确认开放用户测试；稳定版仍为 3.0.1。测试版安装包与说明见 [GitHub Release](https://github.com/xuelierrr/MAPCalendar/releases/tag/3.0.2-beta.1)。升级前先导出浏览器和插件数据，并备份 Vault；真实 Obsidian Sync、系统目录授权和移动设备验收尚未完成。
+当前版本为 **3.0.2（正式版）**，修复浏览器历史数据迁移与合并导入。安装包与说明见 [GitHub Release](https://github.com/xuelierrr/MAPCalendar/releases/tag/3.0.2)。升级前先导出数据并备份 Vault；真实 Sync、系统目录授权与移动端验收尚未完成，详见验收报告。
 
 ## 安装
 

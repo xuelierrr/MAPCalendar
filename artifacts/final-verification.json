@@ -1,21 +1,20 @@
 {
   "date": "2026-12-13 Asia/Shanghai",
-  "baseHead": "c717b430d07ef925ccfbaaa9d4c617bb8ce56cdf",
-  "version": "3.0.2-beta.1",
+  "baseHead": "7782963a10b24cca9723363eb8eca383e81d9f67",
+  "version": "3.0.2",
   "nodeTestsPassed": 68,
   "browserGroupsPassed": 4,
   "browserVersion": "Chrome/158.0.8127.108",
   "generatedSourceCheck": "PASS",
   "archiveEntriesExactMatch": "PASS",
   "sha256Checks": "PASS",
-  "releaseAuthorization": "Maintainer explicitly authorized publication for user testing in this chat",
-  "releaseChannel": "prerelease",
-  "stableReleaseGate": "BLOCKED pending real-device acceptance and independent external review",
+  "releaseAuthorization": "Maintainer explicitly requested stable 3.0.2 directly on main",
+  "releaseChannel": "stable",
   "sha256": {
     "calendar.html": "0954089548d38f05ca15f3a75812ac4bb781174070c0b7cc2f41aaea7be571c8",
-    "main.js": "bb4eb0889d2a828100fa06c8c65bae08f038732349b744840ccf3d826945eb58",
-    "calendar.browser.html": "1eebd1c2510f6aecfad231e774218545c1250c0d7c9d39a056d3bbba5d00df4c",
-    "manifest.json": "d622721245a3753e286dd9eaa94f43aaf77ec1a5cf30ab85c36dc4203b33bf0e",
+    "main.js": "89ea4fc1dffeab258f85e8bf144a80aad740058c04c98adc455386c7e2e96a2a",
+    "calendar.browser.html": "c13a9ce12be6119345e9136ffa63ee39a4fce21090e5b6c3add33eddb1b23205",
+    "manifest.json": "4d2dee8a259aaea4adf60164ea0da4ef7a797b548af1fb76866882536cf85f3d",
     "styles.css": "8953558a12584b1b1d83ce5113a7518c7f59bd3c53260de5f1613a5342ce2670",
     "scripts/build.py": "5d739527ec9c9cf186b4fe0819c7b6fcf116b334b73cc8e1d40e64e727df0631",
     "scripts/package-release.py": "02d864fc714d021a1e8dc702a852de1ca9ce10fb505e7a63afaa5afc2e7c8fbd",
@@ -25,5 +24,6 @@
     "src/sync-core.js": "3a4cd67b12c10e10c84d8fff879d10f6edb58c1a116f851669ec0d581347785e",
     "src/sync-service.js": "dcc6400030e67ea34f223c25427e145dd217fb1b115315df8bf9c8eafcbc3e7f",
     ".gitattributes": "8d75fbed0329d55480242ea79c61cbdd3da312c700298bfba9572b81ec325cc6"
-  }
+  },
+  "remainingValidation": "Real-device Sync and mobile acceptance, actual directory picker, independent external review: NOT RUN"
 }

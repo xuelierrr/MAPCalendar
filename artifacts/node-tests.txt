@@ -1,19 +1,19 @@
-✔ local edit during remote pull is rebased, never replaced (3.7574ms)
-✔ edit while write is in flight remains queued and causally follows it (0.3964ms)
-✔ bridge acknowledgement lost: retry uses the original immutable command (0.3429ms)
-✔ pending UI queue is restored after panel recreation (0.7894ms)
-✔ malformed UI recovery queue is reported and not overwritten (0.1522ms)
-✔ error status is visible even when the host cannot produce a valid data snapshot (0.2003ms)
-✔ edits made during explicit source migration rebase onto the new dataset (0.4296ms)
-✔ independent panels cannot erase each other’s unacknowledged edits (0.774ms)
-✔ acknowledging one panel command preserves another pending command (0.581ms)
-✔ aggregate queue upgrade keeps dependency order and removes only the old aggregate (0.4112ms)
-✔ an interrupted migration plan recovers every replacement before removing old commands (0.2846ms)
-✔ a crash after replacements were copied is safe to replay (0.1623ms)
-✔ remote polling while a form is open preserves the edit base until the user saves (0.4705ms)
-✔ consecutive edits while remote display is paused retain their own causal dependency (0.1962ms)
-✔ exports preserve original values beyond the normalized UI and include pending edits (0.2927ms)
-✔ Vault reauthorization is possible with a durable pending queue and retains original command IDs (0.2742ms)
+✔ local edit during remote pull is rebased, never replaced (3.4784ms)
+✔ edit while write is in flight remains queued and causally follows it (0.3935ms)
+✔ bridge acknowledgement lost: retry uses the original immutable command (0.2953ms)
+✔ pending UI queue is restored after panel recreation (0.8581ms)
+✔ malformed UI recovery queue is reported and not overwritten (0.1772ms)
+✔ error status is visible even when the host cannot produce a valid data snapshot (0.2187ms)
+✔ edits made during explicit source migration rebase onto the new dataset (0.5406ms)
+✔ independent panels cannot erase each other’s unacknowledged edits (0.4556ms)
+✔ acknowledging one panel command preserves another pending command (0.2746ms)
+✔ aggregate queue upgrade keeps dependency order and removes only the old aggregate (0.2441ms)
+✔ an interrupted migration plan recovers every replacement before removing old commands (0.1911ms)
+✔ a crash after replacements were copied is safe to replay (0.1227ms)
+✔ remote polling while a form is open preserves the edit base until the user saves (0.2685ms)
+✔ consecutive edits while remote display is paused retain their own causal dependency (0.2571ms)
+✔ exports preserve original values beyond the normalized UI and include pending edits (0.3007ms)
+✔ Vault reauthorization is possible with a durable pending queue and retains original command IDs (0.2221ms)
 ℹ tests 16
 ℹ suites 0
 ℹ pass 16
@@ -21,21 +21,21 @@
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 13.6968
-✔ complete legacy payload merges all seven collections and seven settings without deleting local data (7.8383ms)
-✔ bootstrap record and settings differences keep both versions; repeated import adds no operation (1.9558ms)
-✔ import does not collapse any branch of an existing conflict (2.0987ms)
-✔ previous deletion versus imported record is an explicit conflict (1.0103ms)
-✔ an edit arriving during import cannot be silently overwritten (0.7642ms)
-✔ backup corruption or quota failure aborts import before changing original records (2.0304ms)
-✔ each import write interruption preserves originals and is recoverable without duplicate records (4.3142ms)
-✔ migration unions all candidates and multiple bootstraps without dropping settings or plans (2.2069ms)
-✔ malformed imports and missing dependencies block import without mutation (0.7639ms)
-✔ directory permission errors never masquerade as a missing Vault (0.7332ms)
-✔ standalone bridge uses v3, reports standalone mode, and restores data across reload (4.2597ms)
-✔ closing a tab with unsent edits recovers its journal and pending commands in a new tab (1.9962ms)
-✔ duplicated tab identity cannot share the mutable journal of a live tab (0.4304ms)
-✔ browser recovery export preserves raw journals and unmatched queues without unrelated site storage (0.2063ms)
+ℹ duration_ms 12.2562
+✔ complete legacy payload merges all seven collections and seven settings without deleting local data (7.5702ms)
+✔ bootstrap record and settings differences keep both versions; repeated import adds no operation (1.7654ms)
+✔ import does not collapse any branch of an existing conflict (2.1983ms)
+✔ previous deletion versus imported record is an explicit conflict (1.0683ms)
+✔ an edit arriving during import cannot be silently overwritten (1.0475ms)
+✔ backup corruption or quota failure aborts import before changing original records (1.3219ms)
+✔ each import write interruption preserves originals and is recoverable without duplicate records (5.6776ms)
+✔ migration unions all candidates and multiple bootstraps without dropping settings or plans (2.1579ms)
+✔ malformed imports and missing dependencies block import without mutation (0.8495ms)
+✔ directory permission errors never masquerade as a missing Vault (0.5936ms)
+✔ standalone bridge uses v3, reports standalone mode, and restores data across reload (4.0226ms)
+✔ closing a tab with unsent edits recovers its journal and pending commands in a new tab (1.4916ms)
+✔ duplicated tab identity cannot share the mutable journal of a live tab (0.337ms)
+✔ browser recovery export preserves raw journals and unmatched queues without unrelated site storage (0.1412ms)
 ℹ tests 14
 ℹ suites 0
 ℹ pass 14
@@ -43,8 +43,8 @@
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 36.3521
-✔ release assets exactly match verified source and have valid SHA256 checksums (648.8595ms)
+ℹ duration_ms 35.5546
+✔ release assets exactly match verified source and have valid SHA256 checksums (599.0146ms)
 ℹ tests 1
 ℹ suites 0
 ℹ pass 1
@@ -52,10 +52,10 @@
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 652.7175
-✔ shipped bundle starts host service and injects a per-vault queue identity (10.1629ms)
-✔ host interval retries durable edits while no calendar view is open (6.6901ms)
-✔ production shared-file publication uses Vault.create for Sync visibility (3.4792ms)
+ℹ duration_ms 603.2506
+✔ shipped bundle starts host service and injects a per-vault queue identity (10.7289ms)
+✔ host interval retries durable edits while no calendar view is open (8.5977ms)
+✔ production shared-file publication uses Vault.create for Sync visibility (3.7361ms)
 ℹ tests 3
 ℹ suites 0
 ℹ pass 3
@@ -63,16 +63,16 @@
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 23.7378
-✔ separate filesystem Vaults sync only shared JSON and preserve all calendar collections after restart (234.7536ms)
-✔ late bootstrap never replaces a locally edited initialization draft (73.1942ms)
-✔ simultaneous migration choices share one anchor and merge distinct records without deletion (191.4794ms)
-✔ child arriving before parent waits; device clock skew does not reverse edits (195.9379ms)
-✔ new device receiving operation files before bootstrap restores the complete state later (47.1847ms)
-✔ failed publish leaves only hidden staging files; restart retries the immutable operation (48.6293ms)
-✔ UI unacknowledged edit survives both panel and host restart with a real disk failure (37.1554ms)
-✔ many independently shuffled and duplicated deliveries converge across three disk replicas (2719.9846ms)
-✔ saving a form after a remote update exposes a real conflict instead of hiding the remote edit (106.7358ms)
+ℹ duration_ms 26.4207
+✔ separate filesystem Vaults sync only shared JSON and preserve all calendar collections after restart (255.9423ms)
+✔ late bootstrap never replaces a locally edited initialization draft (82.3957ms)
+✔ simultaneous migration choices share one anchor and merge distinct records without deletion (202.35ms)
+✔ child arriving before parent waits; device clock skew does not reverse edits (192.1872ms)
+✔ new device receiving operation files before bootstrap restores the complete state later (46.3468ms)
+✔ failed publish leaves only hidden staging files; restart retries the immutable operation (43.1874ms)
+✔ UI unacknowledged edit survives both panel and host restart with a real disk failure (32.2673ms)
+✔ many independently shuffled and duplicated deliveries converge across three disk replicas (2638.1908ms)
+✔ saving a form after a remote update exposes a real conflict instead of hiding the remote edit (106.0631ms)
 ℹ tests 9
 ℹ suites 0
 ℹ pass 9
@@ -80,32 +80,32 @@
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 3659.3892
-✔ bootstrap is the replay base, independent of local data (1.5345ms)
-✔ causal ordering survives clock skew and input reordering (0.4931ms)
-✔ concurrent records merge and concurrent changes retain both versions (0.2997ms)
-✔ missing parents wait and do not partially apply (0.1782ms)
-✔ cycles and invalid mutations are rejected (0.3736ms)
-✔ delete/edit is a conflict; resolving deletion prevents resurrection (0.1755ms)
-✔ fresh second device restores bootstrap automatically (3.6919ms)
-✔ failed transport is durable and retried after restart with the same op ID (0.9549ms)
-✔ journal failure is not acknowledged and retry is safe (0.649ms)
-✔ two offline devices preserve edits after transport and restart (1.225ms)
-✔ legacy snapshot requires explicit selection and gets backed up (0.5419ms)
-✔ multiple bootstraps require choice instead of newest timestamp wins (0.8604ms)
-✔ malformed remote file is reported and retained, not treated as empty (0.4073ms)
-✔ conflict resolution acknowledges both parents and survives replay (1.0702ms)
-✔ damaged newest local slot recovers previous verified journal (0.3205ms)
-✔ retry after local receipt rollback recognizes a remotely written command (0.4293ms)
-✔ custom merge is limited to its conflict record (0.8174ms)
-✔ folder listing failure is not a missing-folder success (0.2719ms)
-✔ new edits during initialization choice remain durable (0.3248ms)
-✔ old one-entry queue is incorporated into the migration candidate (0.3884ms)
-✔ exporting a source returns complete data without changing the selected dataset (0.2702ms)
-✔ backup verification failure prevents migration (0.1753ms)
-✔ commands from a previous dataset are kept out of the active dataset (0.564ms)
-✔ ten thousand causal operations replay without quadratic ancestry storage (34.9119ms)
-✔ a missing-root chain of ten thousand operations waits without recursive stack overflow (22.8324ms)
+ℹ duration_ms 3603.5425
+✔ bootstrap is the replay base, independent of local data (1.3622ms)
+✔ causal ordering survives clock skew and input reordering (0.7316ms)
+✔ concurrent records merge and concurrent changes retain both versions (0.3038ms)
+✔ missing parents wait and do not partially apply (0.1227ms)
+✔ cycles and invalid mutations are rejected (0.3288ms)
+✔ delete/edit is a conflict; resolving deletion prevents resurrection (0.1734ms)
+✔ fresh second device restores bootstrap automatically (3.4938ms)
+✔ failed transport is durable and retried after restart with the same op ID (1.0724ms)
+✔ journal failure is not acknowledged and retry is safe (0.7469ms)
+✔ two offline devices preserve edits after transport and restart (1.1862ms)
+✔ legacy snapshot requires explicit selection and gets backed up (0.5012ms)
+✔ multiple bootstraps require choice instead of newest timestamp wins (0.7712ms)
+✔ malformed remote file is reported and retained, not treated as empty (0.3507ms)
+✔ conflict resolution acknowledges both parents and survives replay (0.876ms)
+✔ damaged newest local slot recovers previous verified journal (0.3116ms)
+✔ retry after local receipt rollback recognizes a remotely written command (0.4161ms)
+✔ custom merge is limited to its conflict record (1.1858ms)
+✔ folder listing failure is not a missing-folder success (0.2824ms)
+✔ new edits during initialization choice remain durable (0.3306ms)
+✔ old one-entry queue is incorporated into the migration candidate (0.3547ms)
+✔ exporting a source returns complete data without changing the selected dataset (0.2485ms)
+✔ backup verification failure prevents migration (0.164ms)
+✔ commands from a previous dataset are kept out of the active dataset (0.415ms)
+✔ ten thousand causal operations replay without quadratic ancestry storage (30.1315ms)
+✔ a missing-root chain of ten thousand operations waits without recursive stack overflow (15.3055ms)
 ℹ tests 25
 ℹ suites 0
 ℹ pass 25
@@ -113,4 +113,4 @@
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 80.5396
+ℹ duration_ms 66.8417

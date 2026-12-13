@@ -1,6 +1,6 @@
 # 浏览器与 Obsidian 数据一致性修复验收
 
-日期：2026-12-13（Asia/Shanghai）。版本：**3.0.2-beta.1，预发布用户测试**。维护者在本次对话中明确授权直接发布供用户测试；此授权允许预发布，但不表示真实设备验收已经完成，稳定版 P0 门禁仍保留。当前稳定版 3.0.1 不替换。
+日期：2026-12-13（Asia/Shanghai）。版本：**3.0.2，正式版**。维护者明确要求直接在 main 发布 3.0.2 正式 Release。本次按该授权执行；下列未完成验收仍为 NOT RUN，不因发布而改记通过。
 
 ## 源码核对
 
@@ -25,7 +25,7 @@ Windows、Node.js 24.24.0、Python 3.9.13、Chrome 158.0.8127.108：**68 项 Nod
 - `artifacts/build-check.txt`：生成文件一致性及脚本解析输出。
 - `artifacts/browser-results.json`：Chrome 实际版本与四组测试完整结果。
 - `artifacts/browser-migration.png`、`artifacts/browser-file-fallback.png`、`artifacts/host-smoke.png`、`artifacts/two-react-replicas.png`：对应实际页面截图。
-- `artifacts/release-beta/`：3.0.2-beta.1 预发布附件、安装 ZIP、浏览器页面和 SHA256SUMS。
+- `artifacts/release-3.0.2/`：3.0.2 正式发布附件、安装 ZIP、浏览器页面和 SHA256SUMS。
 
 执行方式：
 
@@ -55,7 +55,7 @@ python scripts/package-release.py --output artifacts/release-beta
 | 浏览器 / Obsidian 并发不静默覆盖 | 已有三方冲突、删除 / 导入冲突、并发导入 / 编辑、原生句柄双方冲突保留 | 真实 Obsidian 与外部浏览器并发 **NOT RUN** |
 | 权限不足 / API 不支持正确降级 | 目录拒绝模拟；原生句柄重授权；file:// 禁用目录 API 的真实界面降级 | 系统授权弹窗拒绝 / 撤销、Safari / Firefox / 移动浏览器 **NOT RUN** |
 | 桌面 / 移动 / 浏览器无回归 | 宿主加载、公开 Vault API、真实 React 表单往返、浏览器导入控件 | 真实桌面与移动笔记、布局、所有业务流程 **NOT RUN** |
-| 最终构建与源码一致 | main.js 与浏览器生成文件逐字比较；归档附件、版本、ZIP 和 SHA256 自动校验 | 稳定版 Release **NOT RUN**；测试版发布按维护者本次授权执行 |
+| 最终构建与源码一致 | main.js 与浏览器生成文件逐字比较；归档附件、版本、ZIP 和 SHA256 自动校验 | 正式 Release 按维护者明确授权发布，标签与附件须对应 main 提交 |
 
 “已保存本地”及浏览器的“已连接”均不证明云端上传或另一设备接收完成。最终发布前必须对上述 NOT RUN 项补齐设备版本、Sync 设置、实际数据计数 / 内容、备份位置、操作日志及接收端证据。
 
@@ -78,11 +78,11 @@ python scripts/package-release.py --output artifacts/release-beta
 
 ## 剩余风险与 P0 门禁
 
-- **发布阻断：** 真实用户历史样本、系统目录授权、Obsidian 外部文件检测、真实 Sync 与移动设备验收未完成；独立外部代码审查未执行。不能据现有测试宣称所有强制自查通过。
+- **未完成验收：** 真实用户历史样本、系统目录授权、Obsidian 外部文件检测、真实 Sync 与移动设备验收未完成；独立外部代码审查未执行。不能据现有测试宣称所有强制自查通过。
 - 浏览器写入普通本地文件依赖 Obsidian 检测外部变化。测试证明文件格式可回放，不证明每个 OS / Sync 组合都能及时发现和上传。
 - 浏览器 localStorage / IndexedDB 被清理、无痕会话结束或网址 / 文件地址改变可能使私有恢复材料不可达；须保留导出与 Vault 备份。不支持 Web Locks 时不会自动恢复其他页面队列。
 - 不同 ID 的相同现实业务对象不做猜测去重；设置和模板按组冲突。用户需核对业务含义。再次导入已解决为另一内容的旧备份可能重新显示冲突。
 - 损坏、重复 ID 或会在标准化中丢记录的旧格式会停止迁移并保留原文；没有真实样本证明支持所有历史格式。
 - 历史日志、候选及备份不自动清理，长期使用会占用磁盘 / 浏览器配额。配额不足时停止保存并明确报错。
 
-本次仅按维护者明确授权开放预发布用户测试。稳定版发布仍需完成上述验收、解除 P0 风险并取得维护者确认。
+维护者已明确要求正式发布 3.0.2。本次按授权执行，保留全部未完成验收记录，不将发布等同于完整设备验收通过。

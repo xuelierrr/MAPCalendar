@@ -66,12 +66,12 @@ node scripts/browser-replicas.mjs /tmp/map-calendar-browser-replicas.html
 
 安装包仍是 `main.js`、`manifest.json`、`styles.css`。构建和 Git 推送均不会创建 Release。
 
-当前测试版本为 `3.0.2-beta.1`，兼容性映射位于 `versions.json`。验证范围与尚未执行的真实设备检查见 [验证记录](TESTING.md)。当前没有自动清理日志或压缩历史；新增这些功能前必须设计离线设备确认与依赖保留机制。
+当前版本为 `3.0.2`，兼容性映射位于 `versions.json`。验证范围与尚未执行的真实设备检查见 [验证记录](TESTING.md)。当前没有自动清理日志或压缩历史；新增这些功能前必须设计离线设备确认与依赖保留机制。
 
 安装包及校验文件可通过以下命令生成，输出目录必须明确指定：
 
 ```sh
-python3 scripts/package-release.py --output /tmp/MAPcalender-3.0.2-beta.1
+python3 scripts/package-release.py --output /tmp/MAPcalender-3.0.2
 ```
 
 归档包含 `map-calendar/` 下的三个插件文件、许可和说明文档。源代码与构建脚本以 GitHub 仓库为准；安装归档不包含开发源码。发布流程先上传草稿附件、核对内容及校验和，再发布。
@@ -89,4 +89,4 @@ node scripts/browser-migration.mjs artifacts/browser-migration.html
 node scripts/run-browser-tests.mjs
 ```
 
-需先创建 `artifacts` 目录；运行器使用系统 Chrome（可用 `CHROME` 指定路径）、临时配置与 loopback HTTP，同时验证 `file://` 降级。证据保存为 JSON 和截图。原生目录句柄测试使用 OPFS，不代表系统目录选择器、真实 Obsidian 或云端验收。安装归档增加根目录的 `calendar.browser.html`；插件安装仍只用三个插件文件。3.0.2-beta.1 按维护者确认开放预发布用户测试，稳定版发布仍受 [验收报告](MIGRATION-VALIDATION.md) 门禁约束。
+需先创建 `artifacts` 目录；运行器使用系统 Chrome（可用 `CHROME` 指定路径）、临时配置与 loopback HTTP，同时验证 `file://` 降级。证据保存为 JSON 和截图。原生目录句柄测试使用 OPFS，不代表系统目录选择器、真实 Obsidian 或云端验收。安装归档增加根目录的 `calendar.browser.html`；插件安装仍只用三个插件文件。3.0.2 按维护者明确要求直接在 main 正式发布；尚未执行的测试见 [验收报告](MIGRATION-VALIDATION.md)，不因发布而改记为通过。
