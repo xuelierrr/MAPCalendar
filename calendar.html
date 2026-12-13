@@ -818,10 +818,10 @@ window.__ModuleLoader__.load({
       'settings.closureEffectsHint': '正常结案时：关闭无特效；仅撒花只有彩带；撒花+彩色同时给该次结案日程加五彩标记。个案脱落始终无特效。',
       'settings.export': '导出日程',
       'settings.import': '导入 data.json',
-      'settings.importConfirm': '导入会覆盖当前全部日程、个案、循环和设置，且不可撤销。确认导入？',
+      'settings.importConfirm': '将先自动备份，再按 ID 合并。相同记录去重，不同内容保留为待处理冲突。继续？',
       'settings.imported': 'data.json 已导入。',
       'settings.importFailed': '不是有效的 data.json 文件。',
-      'settings.exportHint': '导出为 data.json + 双语说明笔记，放在一个带日期时间的备份文件夹中；Obsidian 内会直接出现在 Vault 里。导入会覆盖当前数据。',
+      'settings.exportHint': '导出为 data.json + 双语说明笔记，放在一个带日期时间的备份文件夹中；Obsidian 内会直接出现在 Vault 里。导入会自动备份并合并，冲突需在下方处理。',
       'settings.clear': '清空全部日程',
       'settings.clearYes': '确认清空',
       'settings.clearNo': '取消',
@@ -936,6 +936,15 @@ window.__ModuleLoader__.load({
       'export.failed': '导出失败，请重试。',
       'export.downloadFailed': '浏览器下载失败，请重试。',
       'sync.v3Title': '同步 v3（操作日志）',
+      "sync.mode.standalone": "独立存储模式：仅保存在此浏览器，尚未连接 Vault，未进行跨设备同步。",
+      "sync.mode.vault": "已连接授权的本地 Vault；文件传输由正在运行的 Obsidian Sync 负责，请检查其状态。",
+      "sync.mode.vault-disconnected": "Vault 尚未重新授权：原日志与待发送修改保留，请重新连接同一 Vault。",
+      "sync.connectVault": "选择 / 重新授权 Vault 根目录",
+      "sync.migrationGuide": "迁移向导：① 在原浏览器、原地址打开旧日历并导出 data.json；② 在 Obsidian 的设置 → 数据中合并导入；③ 核对数量并处理冲突。也可授权此浏览器访问同一 Vault 根目录，自动备份并合并。浏览器隔离的缓存无法从插件直接读取。移动端或不支持目录授权时请使用 JSON 导出 / 导入。",
+      "sync.fileAccessUnsupported": "此浏览器不支持目录授权。当前为独立存储模式，请从原浏览器导出 data.json，再在 Obsidian 合并导入。",
+      "sync.standaloneSaved": "已保存至此浏览器的 v3 本地日志；未连接 Vault，未同步。",
+      "sync.browserRecovery": "导出浏览器完整恢复材料（含原缓存与未确认修改）",
+      "sync.notReady": "数据层尚未就绪，请先处理初始化或存储错误。",
       'sync.v3Status.init': '正在初始化同步状态…',
       'sync.v3Status.migrating': '正在写入初始化文件…',
       'sync.v3Status.reading': '正在检查本地同步目录…',
@@ -1092,10 +1101,10 @@ window.__ModuleLoader__.load({
       "sync.setup": "每台设备请开启 Obsidian Sync → 同步所有其他类型，并确认 MAPcalender 文件夹未被排除。",
       "sync.pending": "待保存或传输：{count} 项。已写入文件不表示云端已完成传输，请查看 Obsidian Sync 状态。",
       "sync.chooseSource": "选择初始化或迁移的数据来源",
-      "sync.sourceHint": "所选来源将作为完整数据。其他来源不会自动合并；迁移前会在插件 sync-backups 目录保存所有候选数据与日志。请先核对数量并导出需要保留的备份。",
+      "sync.sourceHint": "先自动备份所有来源，再合并各来源的记录与设置；所选来源作为首次初始化基准。相同 ID 的不同内容保留为冲突，所有来源均保留。",
       "sync.sourceCounts": "个案 {cases}；日程 {events}",
-      "sync.useSource": "备份并使用所选来源",
-      "sync.confirmSource": "使用所选来源作为完整数据？其他来源保留在迁移备份中，不会自动合并。",
+      "sync.useSource": "备份并合并所有来源",
+      "sync.confirmSource": "自动备份并合并所有来源？不同内容将保留为待处理冲突。",
       "sync.conflictRecord": "并发修改",
       "sync.conflictHint": "以下版本都保留在操作日志中。选择一个版本或编辑合并；解决结果会同步到其他设备。",
       "sync.device": "设备",
@@ -1420,10 +1429,10 @@ window.__ModuleLoader__.load({
       'settings.clear': 'Clear all sessions',
       'settings.export': 'Export schedule',
       'settings.import': 'Import data.json',
-      'settings.importConfirm': 'Importing overwrites all current schedules, cases, recurring plans and settings. This cannot be undone. Import?',
+      'settings.importConfirm': 'Back up automatically, then merge by ID. Identical records are deduplicated; different values remain as conflicts. Continue?',
       'settings.imported': 'data.json imported.',
       'settings.importFailed': 'This is not a valid data.json file.',
-      'settings.exportHint': 'Exports a data.json plus a bilingual notes file inside a dated backup folder. In Obsidian the folder appears directly in the vault. Importing overwrites current data.',
+      'settings.exportHint': 'Exports a data.json plus a bilingual notes file inside a dated backup folder. In Obsidian the folder appears directly in the vault. Imports back up and merge data; review conflicts below.',
       'settings.clearYes': 'Clear everything',
       'settings.clearNo': 'Cancel',
       'settings.save': 'Save settings',
@@ -1537,6 +1546,15 @@ window.__ModuleLoader__.load({
       'export.failed': 'Export failed. Please try again.',
       'export.downloadFailed': 'Browser download failed. Please try again.',
       'sync.v3Title': 'Sync v3 (operation log)',
+      "sync.mode.standalone": "Standalone storage: saved only in this browser. No Vault connection or cross-device sync.",
+      "sync.mode.vault": "Connected to the authorized local Vault. Check the running Obsidian Sync app for transfer status.",
+      "sync.mode.vault-disconnected": "Vault access needs authorization again. Journals and pending edits are retained; reconnect the same Vault.",
+      "sync.connectVault": "Choose / reauthorize Vault root",
+      "sync.migrationGuide": "Migration: 1. Open the old calendar at its original browser URL and export data.json. 2. Merge-import it in Obsidian Settings → Data. 3. Check counts and resolve conflicts. Alternatively authorize the same Vault root for automatic backup and merge. Isolated browser storage cannot be read by the plugin. Use JSON export/import on mobile or unsupported browsers.",
+      "sync.fileAccessUnsupported": "Directory authorization is unsupported. Export data.json from the original browser and merge-import it in Obsidian.",
+      "sync.standaloneSaved": "Saved to browser v3 journals only. No Vault connection or sync.",
+      "sync.browserRecovery": "Export complete browser recovery archive (raw caches and pending edits)",
+      "sync.notReady": "Storage is not ready. Resolve initialization or storage errors first.",
       'sync.v3Status.init': 'Initializing sync state…',
       'sync.v3Status.migrating': 'Writing bootstrap file…',
       'sync.v3Status.reading': 'Checking the local sync folder…',
@@ -1693,10 +1711,10 @@ window.__ModuleLoader__.load({
       "sync.setup": "On every device, enable Obsidian Sync → Sync all other types and include the MAPcalender folder.",
       "sync.pending": "Pending saves or transfers: {count}. A local file write does not confirm cloud delivery; check Obsidian Sync.",
       "sync.chooseSource": "Choose initialization or migration source",
-      "sync.sourceHint": "The selected source becomes the complete dataset. Other sources are not merged automatically. All candidates and journals are backed up in the plugin sync-backups folder before migration. Review counts and export any backups you need.",
+      "sync.sourceHint": "All sources are backed up and merged by ID. The selected source seeds a new dataset. Different values remain as conflicts for review.",
       "sync.sourceCounts": "Cases {cases}; events {events}",
-      "sync.useSource": "Back up and use selected source",
-      "sync.confirmSource": "Use this source as the complete dataset? Other sources are retained in the migration backup and are not merged automatically.",
+      "sync.useSource": "Back up and merge all sources",
+      "sync.confirmSource": "Back up and merge all sources? Different values will remain as conflicts for review.",
       "sync.conflictRecord": "Concurrent edit",
       "sync.conflictHint": "All versions are retained in the operation log. Choose a version or edit a merge. The resolution will sync to other devices.",
       "sync.device": "Device",
@@ -4454,7 +4472,7 @@ window.__ModuleLoader__.load({
       if (!clean) return { cases, record: undefined };
       const stage =
         options.stage === 'consultation' ? 'consultation' : options.stage === 'screening' ? 'screening' : undefined;
-      const existing = caseRecordFor(cases, clean);
+      const existing = options.id ? cases.find(item => item.id === String(options.id)) : caseRecordFor(cases, clean);
       if (existing) {
         let next = { ...existing };
         let changed = false;
@@ -4943,8 +4961,7 @@ window.__ModuleLoader__.load({
         }
       }
 
-      // Keep only series that still own at least one occurrence.
-      data.series = data.series.filter((series) => data.events.some((event) => event.seriesId === series.id));
+      // Retain dormant recurring plans: imports and concurrent edits may deliver occurrences later.
 
       // Recreate a missing series record from its occurrences so an older or
       // partially-written store still keeps the case history intact.
@@ -5005,21 +5022,53 @@ window.__ModuleLoader__.load({
       return data;
     }
 
+    function preserveLegacyStorage() {
+      const original = JSON.stringify({ v2: window.localStorage.getItem(STORAGE_KEY), v1: window.localStorage.getItem(LEGACY_STORAGE_KEY) });
+      let hash = 2166136261;
+      for (let i = 0; i < original.length; i++) hash = Math.imul(hash ^ original.charCodeAt(i), 16777619);
+      let key = 'map-calendar:legacy-backup:' + (hash >>> 0).toString(16) + '-' + original.length;
+      if (window.localStorage.getItem(key) !== null && window.localStorage.getItem(key) !== original) key += '-' + window.MapCalendarSyncCore.uuid();
+      if (window.localStorage.getItem(key) === original) return;
+      window.localStorage.setItem(key, original);
+      if (window.localStorage.getItem(key) !== original) throw new Error('Legacy backup verification failed');
+    }
+
+    function normalizeForSync(raw) {
+      const core = window.MapCalendarSyncCore;
+      core.validateData(raw);
+      const normalized = normalizeStored(raw);
+      for (const key of core.COLLECTIONS) {
+        const originals = new Map((raw[key] || []).map(v => [v.id, v]));
+        if (normalized[key].length !== originals.size || normalized[key].some(v => !originals.has(v.id))) {
+          throw new Error('数据校验失败，标准化会改变记录标识或丢失记录：' + key + '。原数据保留，请先导出原始 JSON。');
+        }
+        normalized[key] = normalized[key].map(v => ({ ...v, ...originals.get(v.id) }));
+      }
+      for (const key of core.SINGLETONS) {
+        if (raw[key] && !Array.isArray(raw[key]) && typeof raw[key] === 'object') normalized[key] = { ...normalized[key], ...raw[key] };
+        else if (Array.isArray(raw[key])) normalized[key] = core.clone(raw[key]);
+      }
+      return { ...raw, ...normalized };
+    }
+
+    function prepareImport(raw) {
+      // Validate the UI projection, but import original values, IDs and provided settings only.
+      normalizeForSync(raw);
+      return window.MapCalendarSyncCore.clone(raw);
+    }
+
     function loadData() {
       try {
-        const current = window.localStorage.getItem(STORAGE_KEY);
-        if (current) {
-          try {
-            window.__MAPCALENDER_HAS_LOCAL__ = true;
-            return normalizeStored(JSON.parse(current));
-          } catch (_error) {
-            // Fall through to the legacy key before giving up.
-          }
-        }
-        const legacy = window.localStorage.getItem(LEGACY_STORAGE_KEY);
-        if (legacy) { window.__MAPCALENDER_HAS_LOCAL__ = true; return normalizeStored(JSON.parse(legacy)); }
-        return createDefaultData();
-      } catch (_error) {
+        const originals = [STORAGE_KEY, LEGACY_STORAGE_KEY].map(key => window.localStorage.getItem(key));
+        if (!originals.some(value => value !== null)) return createDefaultData();
+        preserveLegacyStorage();
+        const sources = originals.filter(value => value !== null).map(value => prepareImport(JSON.parse(value)));
+        window.__MAPCALENDER_HAS_LOCAL__ = true;
+        window.__MAPCALENDER_LEGACY_RAW__ = sources[0];
+        window.__MAPCALENDER_LEGACY_SOURCES__ = sources;
+        return normalizeForSync(sources[0]);
+      } catch (error) {
+        window.__MAPCALENDER_LOAD_ERROR__ = String(error.message || error);
         return createDefaultData();
       }
     }
@@ -5027,11 +5076,6 @@ window.__ModuleLoader__.load({
     function saveData(data) {
       try {
         window.localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-        try {
-          window.localStorage.removeItem(LEGACY_STORAGE_KEY);
-        } catch (_error) {
-          // The v2 write succeeded; a stale legacy key is harmless.
-        }
         return true;
       } catch (_error) {
         return false;
@@ -6344,9 +6388,9 @@ window.__ModuleLoader__.load({
         '',
         '## 恢复说明 / Restore notes',
         '',
-        '- 导入会替换当前日程、个案、循环和设置，并生成同步修改。请先导出当前数据。',
+        '- 导入前自动备份，按记录 ID 合并；不同内容保留为待处理冲突，并生成 v3 操作日志。',
         '- 请在操作前自行确认已有备份。',
-        '- Importing replaces current schedules, cases, recurring plans and settings and creates synced edits. Export current data first.',
+        '- Import automatically backs up and merges records by ID. Different values remain as conflicts in the v3 operation log.',
         '',
       ].join('\n');
       return { folderName, dataContent, noteContent, noteName: '数据说明 Data Notes.md', counts: { cases, series, events, periods } };
@@ -8028,7 +8072,7 @@ window.__ModuleLoader__.load({
       );
     }
 
-    function SyncReviewPanel({ info, available, onMigrate, onCheck, onExport, onResolve, onPreview, t }) {
+    function SyncReviewPanel({ info, available, onConnect, onRecovery, onMigrate, onCheck, onExport, onResolve, onPreview, t }) {
       const [source, setSource] = React.useState('');
       const [busy, setBusy] = React.useState(false);
       const run = async work => {
@@ -8039,7 +8083,11 @@ window.__ModuleLoader__.load({
       const sources = info.sources || [];
       return h('div', { className: 'cs-syncv3' },
         h('h3', { className: 'cs-subtitle-title' }, t('sync.v3Title')),
-        h('p', { className: 'cs-section__hint', role: 'status' }, available ? t(`sync.v3Status.${info.status || 'init'}`) : t('sync.v3Unsupported')),
+        info.storageMode ? h('p', { className: 'cs-section__hint', role: 'status' }, t('sync.mode.' + info.storageMode)) : null,
+        onConnect ? h('button', { type: 'button', className: 'cs-btn', disabled: busy, onClick: () => void run(onConnect) }, t('sync.connectVault')) : null,
+        onConnect ? h('p', { className: 'cs-section__hint' }, t('sync.migrationGuide')) : null,
+        onRecovery ? h('button', { type: 'button', className: 'cs-btn', onClick: onRecovery }, t('sync.browserRecovery')) : null,
+        h('p', { className: 'cs-section__hint', role: 'status' }, available ? t(info.storageMode === 'standalone' && info.status === 'saved' ? 'sync.standaloneSaved' : `sync.v3Status.${info.status || 'init'}`) : t('sync.v3Unsupported')),
         available ? h(React.Fragment, null,
           h('p', { className: 'cs-section__hint' }, t('sync.setup')),
           h('p', { className: 'cs-section__hint' }, t('sync.v3Counts', info.counts || {ops:0,bootstrap:0,conflicts:0})),
@@ -8078,7 +8126,7 @@ window.__ModuleLoader__.load({
       );
     }
 
-    function SettingsPage({ data, onBack, onSave, onClear, onExport, onImport, onSaveTemplates, preferences, onSavePreferences, onPreviewConfetti, onDeleteSupervision, onDeleteAllSupervisions, onDeleteRecords, v3Available, syncV3Status, syncV3Counts, syncV3Conflicts, onMigrateSyncV3, onCheckSyncV3, onExportSyncDiagnostics, syncInfo, onResolveSyncConflict, onPreviewSyncSource, t }) {
+    function SettingsPage({ data, onBack, onSave, onClear, onExport, onImport, onSaveTemplates, preferences, onSavePreferences, onPreviewConfetti, onDeleteSupervision, onDeleteAllSupervisions, onDeleteRecords, v3Available, syncV3Status, syncV3Counts, syncV3Conflicts, onMigrateSyncV3, onCheckSyncV3, onExportSyncDiagnostics, syncInfo, onResolveSyncConflict, onPreviewSyncSource, onConnectVault, onBrowserRecovery, t }) {
       const [periods, setPeriods] = React.useState(() =>
         data.settings.periods.map((period) => ({
           ...period,
@@ -9167,7 +9215,7 @@ window.__ModuleLoader__.load({
                 ),
           ),
           h('p', { className: 'cs-section__hint' }, t('settings.exportHint')),
-          h(SyncReviewPanel, { info: syncInfo, available: v3Available, onMigrate: onMigrateSyncV3, onCheck: onCheckSyncV3, onExport: onExportSyncDiagnostics, onResolve: onResolveSyncConflict, onPreview: onPreviewSyncSource, t }),
+          h(SyncReviewPanel, { info: syncInfo, available: v3Available, onConnect: onConnectVault, onRecovery: onBrowserRecovery, onMigrate: onMigrateSyncV3, onCheck: onCheckSyncV3, onExport: onExportSyncDiagnostics, onResolve: onResolveSyncConflict, onPreview: onPreviewSyncSource, t }),
         ),
         h(
           'div',
@@ -10950,7 +10998,9 @@ window.__ModuleLoader__.load({
       const [flash, setFlash] = React.useState(null);
       const [confettiBurst, setConfettiBurst] = React.useState(0);
       const confettiTimer = React.useRef(null);
-      const v3Available = Boolean(props.noteBridge && props.noteBridge.calendarOpen);
+      const syncBridge = props.syncBridge || props.noteBridge;
+      const v3Available = Boolean(syncBridge && syncBridge.calendarOpen);
+      const [settingsGeneration, setSettingsGeneration] = React.useState(0);
       const [syncInfo, setSyncInfo] = React.useState({ status: v3Available ? 'init' : 'off', counts: { ops: 0, bootstrap: 0, conflicts: 0 }, conflicts: [], sources: [], errors: [] });
       const syncClient = React.useRef(null);
       const syncV3Status = syncInfo.status;
@@ -11029,14 +11079,14 @@ window.__ModuleLoader__.load({
           return;
         }
         const client = new window.CalendarSyncClient({
-          bridge: props.noteBridge, core: window.MapCalendarSyncCore, data,
-          normalize: normalizeStored, onData: setData, onStatus: setSyncInfo,
+          bridge: syncBridge, core: window.MapCalendarSyncCore, data,
+          normalize: normalizeForSync, onData: setData, onStatus: setSyncInfo,
           storage: window.localStorage,
-          key: 'map-calendar:pending:' + window.__MAPCALENDER_SYNC_KEY__,
+          key: 'map-calendar:pending:' + (syncBridge.key || window.__MAPCALENDER_SYNC_KEY__),
           uuid: window.MapCalendarSyncCore.uuid,
         });
         syncClient.current = client;
-        void client.start({ data, hasLocal: Boolean(window.__MAPCALENDER_HAS_LOCAL__), queuedOp });
+        void client.start({ data: window.__MAPCALENDER_LEGACY_RAW__ || data, legacySources: window.__MAPCALENDER_LEGACY_SOURCES__ || [], hasLocal: Boolean(window.__MAPCALENDER_HAS_LOCAL__), queuedOp });
         const timer = setInterval(() => client.pump(), 7000);
         const refresh = () => { if (!document.hidden) void client.pump(); };
         window.addEventListener('focus', refresh);
@@ -11770,6 +11820,7 @@ window.__ModuleLoader__.load({
             key: conflict.key, opId: version.opId,
             expectedVersions: conflict.versions.map(v => v.opId), mutation,
           });
+          setSettingsGeneration(value => value + 1);
           showFlash(t('sync.resolved'));
         } catch (error) { showFlash(String(error.message || error)); }
       }
@@ -11815,7 +11866,7 @@ window.__ModuleLoader__.load({
 
       async function exportData() {
         const now = new Date();
-        const bundle = buildBackupBundle(data, now);
+        const bundle = buildBackupBundle(syncClient.current ? syncClient.current.exportData() : data, now);
         let bridgeError = null;
         if (props.noteBridge && typeof props.noteBridge.exportBackup === 'function') {
           try {
@@ -11848,6 +11899,16 @@ window.__ModuleLoader__.load({
         }
       }
 
+      async function connectVault() {
+        try {
+          if (!window.showDirectoryPicker) throw new Error(t('sync.fileAccessUnsupported'));
+          const handle = await window.showDirectoryPicker({ mode: 'readwrite', id: 'map-calendar-vault' });
+          await syncClient.current.action('calendarConnect', { handle, data: syncClient.current.exportData() });
+          setSettingsGeneration(value => value + 1);
+          await syncClient.current.pump();
+        } catch (error) { showFlash(String(error.message || error)); }
+      }
+
       function importData() {
         const input = document.createElement('input');
         input.type = 'file';
@@ -11865,12 +11926,15 @@ window.__ModuleLoader__.load({
               return;
             }
             if (!window.confirm(t('settings.importConfirm'))) return;
-            const imported = normalizeStored(raw);
-            setData(imported);
-            showFlash(t('settings.imported'));
+            const imported = prepareImport(raw);
+            if (!syncClient.current) throw new Error(t('sync.notReady'));
+            const result = await syncClient.current.action('calendarImport', { data: imported });
+            setSettingsGeneration(value => value + 1);
+            showFlash(t('sync.migrationSaved', { path: result.backupPath }));
+            // The verified backup path and conflict state remain visible above.
           } catch (error) {
             console.error('consultation-calendar import failed', error);
-            showFlash(t('settings.importFailed'));
+            showFlash(String(error.message || error));
           } finally {
             input.remove();
           }
@@ -12039,12 +12103,15 @@ window.__ModuleLoader__.load({
       });
 
       const settingsPage = h(SettingsPage, {
+        key: settingsGeneration,
         data,
         onBack: () => setView('calendar'),
         onSave: saveSettings,
         onClear: clearAll,
         onExport: exportData,
         onImport: importData,
+        onConnectVault: syncBridge && syncBridge.browser ? connectVault : null,
+        onBrowserRecovery: syncBridge && syncBridge.browser ? () => downloadTextFile('MAPCalendar-browser-recovery.json', JSON.stringify(syncBridge.calendarRecovery(), null, 2), 'application/json') : null,
         onSaveTemplates: saveCallTemplates,
         preferences: data.preferences || { closureEffectMode: 'both' },
         onSavePreferences: savePreferences,
@@ -12195,8 +12262,9 @@ window.__ModuleLoader__.load({
         h(
           'div',
           { className: 'cs-shell' },
+          syncBridge && syncBridge.browser ? h('div', { className: 'cs-alert', role: 'status' }, t('sync.mode.' + (syncInfo.storageMode || 'standalone')), h('button', { type: 'button', className: 'cs-btn', onClick: openSettings }, t('sync.openSettings'))) : null,
           flash ? h('div', { className: 'cs-flash', role: 'status' }, h(CheckIcon), flash.text) : null,
-          v3Available && ['waiting', 'error', 'writeError', 'dependencies'].includes(syncV3Status) ? h('div', { className: 'cs-alert', role: 'status' }, t('sync.notice'), h('button', { type: 'button', className: 'cs-btn', onClick: openSettings }, t('sync.openSettings'))) : null,
+          v3Available && (syncV3Conflicts.length > 0 || ['waiting', 'error', 'writeError', 'dependencies'].includes(syncV3Status)) ? h('div', { className: 'cs-alert', role: 'status' }, t('sync.notice'), h('button', { type: 'button', className: 'cs-btn', onClick: openSettings }, t('sync.openSettings'))) : null,
           storageFailed ? h('div', { className: 'cs-alert', role: 'alert' }, h(AlertIcon), t('storage.error')) : null,
           view === 'settings' ? settingsPage : view === 'cases' ? casesPage : calendarPage,
         ),
@@ -12349,6 +12417,8 @@ window.__ModuleLoader__.load({
         buildBackupBundle,
         normalizeCaseKey,
         loadData,
+        prepareImport,
+        normalizeForSync,
         saveData,
         summarizeSupervision,
         buildSupervisionOccurrences,
@@ -12368,6 +12438,8 @@ window.__ModuleLoader__.load({
 </script>
 <!-- SYNC_CORE -->
 <!-- SYNC_CLIENT -->
+<!-- SYNC_SERVICE -->
+<!-- SYNC_BROWSER -->
 <script id="obsidian-note-bridge">
 (function () {
   var embedded = window.parent && window.parent !== window;
@@ -12414,6 +12486,7 @@ window.__ModuleLoader__.load({
         calendarCommit: function (payload) { return request('calendarCommit', payload); },
         calendarSource: function (payload) { return request('calendarSource', payload); },
         calendarMigrate: function (payload) { return request('calendarMigrate', payload); },
+        calendarImport: function (payload) { return request('calendarImport', payload); },
         calendarResolve: function (payload) { return request('calendarResolve', payload); },
         exportBackup: function (payload) { return request('exportBackup', payload); },
       }
@@ -12421,7 +12494,7 @@ window.__ModuleLoader__.load({
 })();
 </script>
 <script>
-(function () {
+(async function () {
   function fail(message) {
     var root = document.getElementById('root');
     if (root) root.innerHTML = '<div class="boot-error">' + message + '</div>';
@@ -12435,9 +12508,24 @@ window.__ModuleLoader__.load({
     fail('咨询日程 UI 初始化失败。请打开开发者工具查看控制台错误。');
     return;
   }
+  if (!window.MapCalendarBrowser && !window.__OBSIDIAN_BRIDGE__) {
+    fail('这是开发源码页面。请打开构建产物 calendar.browser.html；旧缓存保留在原地址，可先导出原始 data.json 再在新页面或 Obsidian 合并导入。');
+    ['v2', 'v1'].forEach(function (version) {
+      var button = document.createElement('button'); button.textContent = '导出原始浏览器缓存 ' + version;
+      button.onclick = function () {
+        var raw = window.localStorage.getItem('dsh.consultation-schedule.' + version);
+        if (raw === null) { alert('此地址没有 ' + version + ' 缓存'); return; }
+        var url = URL.createObjectURL(new Blob([raw], { type: 'application/json' }));
+        var a = document.createElement('a'); a.href = url; a.download = 'MAPCalendar-original-' + version + '-data.json'; a.click(); setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      };
+      document.getElementById('root').appendChild(button);
+    });
+    return;
+  }
   try {
+    var syncBridge = window.__OBSIDIAN_BRIDGE__ || await window.MapCalendarBrowser.createBrowserBridge({ core: window.MapCalendarSyncCore, Service: window.MapCalendarSyncService, storage: window.localStorage, sessionStorage: window.sessionStorage, indexedDB: window.indexedDB });
     var root = ReactDOM.createRoot(document.getElementById('root'));
-    root.render(React.createElement(main, { t: window.__calendarTranslate, noteBridge: window.__OBSIDIAN_BRIDGE__ }));
+    root.render(React.createElement(main, { t: window.__calendarTranslate, noteBridge: window.__OBSIDIAN_BRIDGE__, syncBridge: syncBridge }));
   } catch (error) {
     console.error(error);
     fail('渲染咨询日程失败：' + error.message);

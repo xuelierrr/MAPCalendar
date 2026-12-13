@@ -1,8 +1,8 @@
 'use strict';
 // All I/O is injected so the same service runs on desktop, mobile, and in tests.
 class CalendarSyncService {
-  constructor({ adapter, folder, localFolder, core, uuid, publish, ensureSharedFolder, now = () => new Date().toISOString() }) {
-    Object.assign(this, { adapter, folder, localFolder, core, uuid, publish, ensureSharedFolder, now });
+  constructor({ adapter, folder, localFolder, backupFolder, core, uuid, publish, ensureSharedFolder, now = () => new Date().toISOString() }) {
+    Object.assign(this, { adapter, folder, localFolder, backupFolder, core, uuid, publish, ensureSharedFolder, now });
     this.chain = Promise.resolve();
     this.state = null;
     this.errors = [];
@@ -73,13 +73,21 @@ class CalendarSyncService {
     this.core.validateData(data);
     if (!this.state.candidates.some(x => x.id === id)) this.state.candidates.push({ id, label, data: this.core.clone(data) });
   }
-  async open({ data, hasLocal = false, queuedOp = null, parentLegacy = null } = {}) {
+  async open({ data, hasLocal = false, queuedOp = null, parentLegacy = null, legacySources = [], legacyWhenEmpty = false } = {}) {
     return this.serial(async () => {
       if (!this.state.seeded) {
+        // Browser origins may already contain shared v3 files from another tab.
+        // Seed legacy candidates only for the first migration; persist ALL sources
+        // before attempting it, so a failure cannot silently skip a later source.
+        if (legacyWhenEmpty) {
+          await this.refresh();
+          if (this.state.bootstraps.length) legacySources = [];
+        }
         this.core.validateData(data);
         this.state.draft = this.core.clone(data);
         if (parentLegacy) this.addCandidate('parent-cache', '桌面旧缓存 / Desktop legacy cache', parentLegacy);
         if (hasLocal) this.addCandidate('browser-cache', '本设备旧缓存 / Device cache', data);
+        for (const [index, source] of legacySources.entries()) this.addCandidate('browser-legacy-' + index, '浏览器旧缓存 / Browser legacy ' + (index + 1), source);
         // Recover the previous release's one-entry queue before any remote data can replace the UI.
         if (queuedOp) {
           this.core.validateOp(queuedOp);
@@ -266,11 +274,11 @@ class CalendarSyncService {
       return this.snapshot();
     });
   }
-  async backup(reason) {
-    const folder = this.localFolder + '/sync-backups';
+  async backup(reason, incoming = null) {
+    const folder = this.backupFolder || this.localFolder + '/sync-backups';
     await this.mkdir(folder);
     const path = folder + '/' + this.uuid() + '.json';
-    const content = JSON.stringify({ reason, createdAt: this.now(), state: this.state });
+    const content = JSON.stringify({ reason, createdAt: this.now(), incoming, state: this.state });
     await this.adapter.write(path, content);
     if (await this.adapter.read(path) !== content) throw new Error('备份校验失败，操作未执行');
     return path;
@@ -297,6 +305,12 @@ class CalendarSyncService {
       const selectedData = this.sourceData(sourceId);
       this.core.validateData(selectedData);
       const backupPath = await this.backup('before-migration');
+      const sources = [selectedData, this.state.draft, ...this.state.candidates.map(c => c.data),
+        ...this.state.bootstraps.map(b => {
+          const r = this.reduce(b);
+          if (r.pending.length || r.conflicts.length) throw new Error('请先处理来源中的依赖或冲突，原数据已保留');
+          return r.data;
+        })].filter(Boolean);
       if (!this.state.bootstraps.length) {
         const id = 'bootstrap-' + this.uuid();
         const bootstrap = { protocolVersion: 3, bootstrapId: id, datasetId: id, deviceId: this.state.deviceId, createdAt: this.now(), data: this.core.clone(selectedData) };
@@ -305,22 +319,15 @@ class CalendarSyncService {
         this.state.outbox.push({ kind: 'bootstrap', value: bootstrap });
       } else {
         // All devices must use the same anchor after discovering the same initializations.
-        // The user selects CONTENT, not a private per-device active dataset.
+        // The anchor is shared; content from every known source is merged below.
         const chosen = [...this.state.bootstraps].sort((a, b) => this.core.compare(a.bootstrapId, b.bootstrapId))[0];
         this.state.selected = chosen.bootstrapId;
         const base = this.reduce(chosen);
         if (base.pending.length) throw new Error('初始化依赖尚未到齐，请稍后重试');
         const histories = this.state.bootstraps.map(b => this.reduce(b));
         if (histories.some(r => r.pending.length)) throw new Error('初始化依赖尚未到齐，请稍后重试');
-        // Record the complete choice, including deletions of records in other initializations.
-        // Otherwise a concurrent no-op choice would be invisible and silently lose to another choice.
-        const mutations = this.core.snapshotMutations(selectedData, histories.map(r => r.data));
-        if (mutations.length) {
-          const op = { protocolVersion: 3, opId: this.uuid(), datasetId: base.datasetId, parents: base.heads, mutations, deviceId: this.state.deviceId, createdAt: this.now() };
-          this.state.ops.push(op);
-          this.state.outbox.push({ kind: 'op', value: op });
-        }
       }
+      for (const data of sources) this.mergeData(data);
       // Keep unselected datasets and their queued writes locally for recovery; do not send
       // unbound legacy operations into a new, unrelated dataset.
       const datasetId = this.reduce().datasetId;
@@ -331,6 +338,29 @@ class CalendarSyncService {
       this.state.draftDirty = false;
       await this.persist();
       await this.flush();
+      return { ...this.snapshot(), backupPath };
+    });
+  }
+  mergeData(data) {
+    const reduced = this.reduce();
+    const plan = this.core.mergePlan(reduced.data, data, reduced.registers);
+    for (const [mutations, parents] of [[plan.additions, reduced.heads], [plan.retained, []], [plan.contested, []]]) {
+      if (!mutations.length) continue;
+      const op = { protocolVersion: 3, opId: this.uuid(), datasetId: reduced.datasetId,
+        parents, mutations, deviceId: this.state.deviceId, createdAt: this.now() };
+      this.core.validateOp(op);
+      this.state.ops.push(op); this.state.outbox.push({ kind: 'op', value: op });
+    }
+  }
+  importData({ data }) {
+    return this.serial(async () => {
+      this.core.validateData(data);
+      await this.refresh();
+      const reduced = this.reduce();
+      if (this.errors.length || this.needsChoice() || !reduced || reduced.pending.length) throw new Error('请先完成初始化并处理同步读取错误或缺失依赖');
+      const backupPath = await this.backup('before-merge-import', data);
+      this.mergeData(data);
+      await this.persist(); await this.flush();
       return { ...this.snapshot(), backupPath };
     });
   }

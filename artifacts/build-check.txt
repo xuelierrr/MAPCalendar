@@ -1,0 +1,2 @@
+main.js and calendar.browser.html match all sources
+Bundle and 10 embedded scripts parse successfully.

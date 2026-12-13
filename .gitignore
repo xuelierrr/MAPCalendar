@@ -1,0 +1,6 @@
+# Reproducible test harnesses and local-only release candidates.
+artifacts/*.html
+artifacts/release-preview/
+artifacts/release-beta/
+artifacts/github-prerelease.py
+artifacts/github-release-*.json

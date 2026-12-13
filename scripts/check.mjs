@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 import assert from 'node:assert/strict';
 import {spawnSync} from 'node:child_process';
-const build=spawnSync('python3',['scripts/build.py','--check'],{stdio:'inherit'});
+const build=spawnSync(process.env.PYTHON || (process.platform === 'win32' ? 'python' : 'python3'),['scripts/build.py','--check'],{stdio:'inherit'});
 if(build.error) throw build.error;
 assert.equal(build.status,0,'Generated bundle is stale');
 const manifest=JSON.parse(fs.readFileSync('manifest.json','utf8'));

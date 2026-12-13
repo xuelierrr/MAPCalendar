@@ -1,0 +1,4 @@
+{
+  "name": "two-react-replicas",
+  "result": "PASS: two sandboxed embedded React UIs exchanged a custom event through separate Vault stores; a real edit form on B saved and appeared on A with identical data."
+}

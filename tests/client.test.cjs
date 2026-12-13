@@ -90,3 +90,26 @@ test('remote polling while a form is open preserves the edit base until the user
 test('consecutive edits while remote display is paused retain their own causal dependency',async()=>{
  const f=fixture();await f.client.start({data:empty()});f.client.setPaused(true);f.client.change({cases:[],events:[{id:'e',title:'first'}]});await pause();f.client.change({cases:[],events:[{id:'e',title:'second'}]});await pause();assert.deepEqual(f.commits[1].parents,[f.commits[0].opId]);
 });
+
+test('exports preserve original values beyond the normalized UI and include pending edits',async()=>{
+ const f=fixture();await f.client.start({});
+ const raw={cases:[],events:[{id:'e',note:'x'.repeat(800),unknown:'preserve'}]};
+ f.client.normalize=data=>({...data,events:data.events.map(e=>({...e,note:e.note?.slice(0,500)}))});
+ f.client.accept({...f.snapshot(),data:raw});
+ assert.equal(f.client.displayed.events[0].note.length,500);
+ assert.equal(f.client.exportData().events[0].note.length,800);
+ f.bridge.calendarCommit=async()=>{throw Error('offline');};
+ f.client.change({...f.client.displayed,events:[...f.client.displayed.events,{id:'pending'}]});await pause();
+ assert.deepEqual(f.client.exportData().events.map(e=>e.id),['e','pending']);
+ assert.equal(f.client.exportData().events[0].unknown,'preserve');
+});
+
+test('Vault reauthorization is possible with a durable pending queue and retains original command IDs',async()=>{
+ const f=fixture();await f.client.start({});
+ f.bridge.calendarCommit=async()=>{const error=Error('permission revoked');error.storageMode='vault-disconnected';throw error;};
+ f.client.change({cases:[],events:[{id:'pending'}]});await pause();
+ assert.equal(f.status.storageMode,'vault-disconnected');const command=core.clone(f.client.queue[0]);
+ f.bridge.calendarConnect=async()=>({...f.snapshot(),storageMode:'vault'});
+ await f.client.action('calendarConnect',{});
+ assert.deepEqual(f.client.queue[0],command);assert.equal(f.client.exportData().events[0].id,'pending');
+});

@@ -578,6 +578,7 @@ module.exports = class ConsultationCalendarPlugin extends Plugin {
     if (action === 'calendarCommit') return this.calendarSync.commit(payload);
     if (action === 'calendarSource') return this.calendarSync.preview(payload.sourceId);
     if (action === 'calendarMigrate') return this.calendarSync.migrate(payload.sourceId);
+    if (action === 'calendarImport') return this.calendarSync.importData(payload);
     if (action === 'calendarResolve') return this.calendarSync.resolve(payload);
     throw new Error(`Unknown note action: ${action}`);
   }

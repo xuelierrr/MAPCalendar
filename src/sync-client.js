@@ -73,6 +73,7 @@
     }
     acknowledge(command) { this.storage.removeItem(this.key + ':' + command.opId); }
     reportError(error) {
+      if (error.storageMode && this.snapshot) this.snapshot = { ...this.snapshot, storageMode: error.storageMode };
       this.onStatus({ ...(this.snapshot || {}), status: 'writeError', clientError: String(error.message || error), pendingClient: this.queue.length });
     }
     setPaused(value) {
@@ -110,6 +111,11 @@
         await this.pump();
       } catch (error) { this.opening = false; this.reportError(error); }
     }
+    exportData() {
+      let data = this.core.clone(this.snapshot?.data || this.displayed);
+      for (const command of this.queue) data = this.core.apply(data, command.mutations);
+      return data;
+    }
     change(data) {
       if (this.core.equal(this.displayed, data)) return;
       const mutations = this.core.diff(this.displayed, data);
@@ -143,12 +149,13 @@
     }
     async action(name, payload) {
       await this.pump();
-      if (this.busy || this.queue.length || !this.snapshot) throw new Error('请等待本地修改保存后重试');
+      const reconnect = name === 'calendarConnect' && this.snapshot?.storageMode?.startsWith('vault');
+      if (this.busy || (this.queue.length && !reconnect) || !this.snapshot) throw new Error('请等待本地修改保存后重试');
       this.busy = true;
       try {
         const previousDataset = this.snapshot.datasetId || '';
         const result = await this.bridge[name](payload);
-        if (name === 'calendarMigrate' && result.datasetId !== previousDataset) {
+        if (['calendarMigrate', 'calendarConnect'].includes(name) && result.datasetId !== previousDataset) {
           // Edits created while this explicit migration was in flight have never been sent.
           // Rebase them onto the chosen source, keeping their recovery IDs and values.
           let parents = result.heads || [];
@@ -166,8 +173,8 @@
             this.applyRebase(planKey, plan);
           }
         }
-        if (name === 'calendarMigrate') this.deferredSnapshot = null;
-        this.accept(result, name === 'calendarMigrate');
+        if (['calendarMigrate', 'calendarConnect', 'calendarImport'].includes(name)) this.deferredSnapshot = null;
+        this.accept(result, ['calendarMigrate', 'calendarConnect', 'calendarImport'].includes(name));
         return result;
       }
       finally { this.busy = false; }
