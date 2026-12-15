@@ -444,6 +444,7 @@ window.__ModuleLoader__.load({
     /** Namespace used by the Client locale service and slot registrations. */
     const NS = 'consultation-schedule';
     const PANEL_ID = 'consultation-schedule';
+    const PLUGIN_VERSION = '3.0.8';
     const STORAGE_KEY = 'dsh.consultation-schedule.v2';
     const LEGACY_STORAGE_KEY = 'dsh.consultation-schedule.v1';
     const DEFAULT_SETTINGS = { minHours: 5, maxHours: 10 };
@@ -595,10 +596,14 @@ window.__ModuleLoader__.load({
       'supervision.group': '团督',
       'supervision.individual': '个督',
       'supervision.oneToOne': '一对一个督',
-      'supervision.oneToOneDate': '一对一个督日期（每月）',
+      'supervision.oneToOneDate': '一对一个督日期',
+      'supervision.pickDate': '选择一对一个督日期',
+      'supervision.prevMonth': '上个月',
+      'supervision.nextMonth': '下个月',
+      'supervision.oneToOneAfterHint': '之后的一对一个督时间可以单独修改并有单独循环',
       'supervision.oneToOneStart': '一对一个督开始时间',
       'supervision.oneToOneEnd': '一对一个督结束时间（默认 45 分钟）',
-      'supervision.oneToOneHint': '日期自动取每月第 {every} 次个督所在周，不再按每月同一号。',
+      'supervision.oneToOneHint': '根据一对一个督日期自动推算循环日程，可在设置里修改',
       'supervision.oneToOneAutoHint': '填完个督开始时间后会自动带出相同开始时间，默认 45 分钟，可自行修改。',
       'supervision.individualTime': '个督时间',
       'supervision.weekConflictAsk': '发现督导时间同一周出现两次。是否仍按你的设置保存？',
@@ -646,6 +651,7 @@ window.__ModuleLoader__.load({
       'form.error.title': '请填写活动名称。',
       'form.error.customRange': '结束时间必须晚于开始时间。',
       'form.error.oneToOneRange': '一对一个督的结束时间需晚于开始时间，至少 5 分钟。',
+      'form.error.oneToOneDate': '一对一个督日期需在循环开始与结束日期之间。',
       'form.error.supervisionDuration': '督导时长不符合当前设置。',
       'form.date': '日期',
       'form.kind': '节次类型',
@@ -688,6 +694,12 @@ window.__ModuleLoader__.load({
       'settings.tabTemplates': '转介模板',
       'settings.tabPersonalize': '个性化',
       'settings.tabData': '数据',
+      'settings.tabAbout': '关于',
+      'settings.aboutTitle': '关于 MAPcalender',
+      'settings.aboutHint': '插件作者与版本信息。',
+      'settings.aboutAuthor': '作者',
+      'settings.aboutVersion': '版本',
+      'settings.aboutProject': '项目',
       'settings.supervisionTitle': '督导设置',
       'settings.supervisionHint': '设置个督/团督的默认时长和循环规律；督导不计入咨询时长。',
       'settings.supervisionBase': '个督常规时长（分钟）',
@@ -696,7 +708,7 @@ window.__ModuleLoader__.load({
       'settings.supervisionGroupMinutes': '团督时长（分钟）',
       'settings.supervisionNoteRoot': '督导笔记根目录',
       'settings.supervisionMode': '默认进行方式',
-      'settings.supervisionRuleHint': '默认规律：每月第 3 次个督覆盖为 45 分钟一对一个督；开始和结束时间可单独修改。',
+      'settings.supervisionRuleHint': '一对一个督日期决定每月第几次个督被覆盖；未填写日期时按“每几次”设置。',
       'settings.supervisionShape': '督导日程形状',
       'settings.supervisionShapeBall': '球状',
       'settings.supervisionShapeBar': '条状',
@@ -713,6 +725,8 @@ window.__ModuleLoader__.load({
       'settings.tabRecords': '记录',
       'settings.recordsTitle': '记录批量删除',
       'settings.recordsHint': '先勾选记录；支持全选，再删除。',
+      'settings.recordsCount': '共 {count} 条',
+      'settings.recordsSelected': '已选 {selected} / {total}',
       'settings.recordsConsultation': '咨询',
       'settings.recordsScreening': '初筛',
       'settings.recordsCustom': '自定义',
@@ -822,6 +836,15 @@ window.__ModuleLoader__.load({
       'settings.imported': 'data.json 已导入。',
       'settings.importFailed': '不是有效的 data.json 文件。',
       'settings.exportHint': '导出为 data.json + 双语说明笔记，放在一个带日期时间的备份文件夹中；Obsidian 内会直接出现在 Vault 里。导入会自动备份并合并，冲突需在下方处理。',
+      'settings.syncGuideTitle': '同步步骤',
+      'settings.syncGuideObsidianTitle': '用 Obsidian Sync（已购买）',
+      'settings.syncGuideObsidianStep1': '所有设备登录同一 Obsidian 账号，连接同一个远程仓库。',
+      'settings.syncGuideObsidianStep2': '每台设备：设置 → Sync → 开启“同步所有其他类型”，确认 MAPcalender 未被排除。',
+      'settings.syncGuideObsidianStep3': '所有设备用同一版本插件；首台在 设置 → 数据 迁移或选择来源。',
+      'settings.syncGuideObsidianStep4': '等 Sync Activity Log 显示 MAPcalender/sync-v3/ 已上传和下载后再编辑。',
+      'settings.syncGuideExternalTitle': '用坚果云 / iCloud 等第三方同步',
+      'settings.syncGuideExternalStep1': '用工具同步整个 Vault（含 MAPcalender/ 和插件目录）。',
+      'settings.syncGuideExternalStep2': '等同步完成后再在另一台设备打开；不要同时编辑。',
       'settings.clear': '清空全部日程',
       'settings.clearYes': '确认清空',
       'settings.clearNo': '取消',
@@ -882,6 +905,7 @@ window.__ModuleLoader__.load({
       'cases.tabEmpty': '这个分类还没有个案。',
       'cases.select': '从左侧选择一个案查看档案',
       'cases.sessions': '{count} 次',
+      'cases.sessionNumber': '第{number}次',
       'cases.hours': '{hours} 小时',
       'cases.leaves': '{count} 次请假',
       'cases.moves': '{count} 次改期',
@@ -1205,10 +1229,14 @@ window.__ModuleLoader__.load({
       'supervision.group': 'Group supervision',
       'supervision.individual': 'Individual supervision',
       'supervision.oneToOne': 'One-to-one supervision',
-      'supervision.oneToOneDate': 'One-to-one date (monthly)',
+      'supervision.oneToOneDate': 'One-to-one date',
+      'supervision.pickDate': 'Choose one-to-one date',
+      'supervision.prevMonth': 'Previous month',
+      'supervision.nextMonth': 'Next month',
+      'supervision.oneToOneAfterHint': 'The one-to-one time can be edited separately later and follows its own series.',
       'supervision.oneToOneStart': 'One-to-one individual start time',
       'supervision.oneToOneEnd': 'One-to-one individual end (default 45 min)',
-      'supervision.oneToOneHint': 'The date follows the week of the {every}th individual session each month, not the same day of month.',
+      'supervision.oneToOneHint': 'The recurring schedule is calculated from the one-to-one date and can be changed in settings.',
       'supervision.oneToOneAutoHint': 'Changing the individual start time fills the same start below and defaults to 45 minutes; both remain editable.',
       'supervision.individualTime': 'Individual supervision time',
       'supervision.weekConflictAsk': 'Two supervision sessions are in the same week. Save with your setting anyway?',
@@ -1256,6 +1284,7 @@ window.__ModuleLoader__.load({
       'form.error.title': 'Please enter an activity name.',
       'form.error.customRange': 'The end time must be later than the start time.',
       'form.error.oneToOneRange': 'The one-to-one end time must be later than its start, at least 5 minutes.',
+      'form.error.oneToOneDate': 'The one-to-one date must fall between the series start and end dates.',
       'form.error.supervisionDuration': 'The supervision duration does not match the current settings.',
       'form.date': 'Date',
       'form.kind': 'Session type',
@@ -1298,6 +1327,12 @@ window.__ModuleLoader__.load({
       'settings.tabTemplates': 'Referral templates',
       'settings.tabPersonalize': 'Personalization',
       'settings.tabData': 'Data',
+      'settings.tabAbout': 'About',
+      'settings.aboutTitle': 'About MAPcalender',
+      'settings.aboutHint': 'Author and version information.',
+      'settings.aboutAuthor': 'Author',
+      'settings.aboutVersion': 'Version',
+      'settings.aboutProject': 'Project',
       'settings.supervisionTitle': 'Supervision settings',
       'settings.supervisionHint': 'Set default individual/group supervision durations and the recurring rule. Supervision is not consultation time.',
       'settings.supervisionBase': 'Individual base duration (min)',
@@ -1306,7 +1341,7 @@ window.__ModuleLoader__.load({
       'settings.supervisionGroupMinutes': 'Group duration (min)',
       'settings.supervisionNoteRoot': 'Supervision notes root folder',
       'settings.supervisionMode': 'Default mode',
-      'settings.supervisionRuleHint': 'Default: the 3rd individual session each month becomes a 45-minute one-to-one individual session; start and end times remain editable.',
+      'settings.supervisionRuleHint': 'The one-to-one date chooses which individual session each month is replaced; when blank, the interval setting is used.',
       'settings.supervisionShape': 'Supervision event shape',
       'settings.supervisionShapeBall': 'Ball',
       'settings.supervisionShapeBar': 'Bar',
@@ -1323,6 +1358,8 @@ window.__ModuleLoader__.load({
       'settings.tabRecords': 'Records',
       'settings.recordsTitle': 'Batch delete records',
       'settings.recordsHint': 'Select records first; use Select all, then delete.',
+      'settings.recordsCount': '{count} items',
+      'settings.recordsSelected': '{selected} of {total} selected',
       'settings.recordsConsultation': 'Consultation',
       'settings.recordsScreening': 'Screening',
       'settings.recordsCustom': 'Custom',
@@ -1433,6 +1470,15 @@ window.__ModuleLoader__.load({
       'settings.imported': 'data.json imported.',
       'settings.importFailed': 'This is not a valid data.json file.',
       'settings.exportHint': 'Exports a data.json plus a bilingual notes file inside a dated backup folder. In Obsidian the folder appears directly in the vault. Imports back up and merge data; review conflicts below.',
+      'settings.syncGuideTitle': 'Sync steps',
+      'settings.syncGuideObsidianTitle': 'Using Obsidian Sync (subscription)',
+      'settings.syncGuideObsidianStep1': 'Sign in to the same Obsidian account on every device and connect the same Remote Vault.',
+      'settings.syncGuideObsidianStep2': 'On each device: Settings → Sync → enable “Sync all other types” and make sure MAPcalender is not excluded.',
+      'settings.syncGuideObsidianStep3': 'Use the same plugin version on every device; on the first device migrate or choose a source under Settings → Data.',
+      'settings.syncGuideObsidianStep4': 'Wait until Sync Activity Log shows MAPcalender/sync-v3/ uploaded and downloaded, then edit.',
+      'settings.syncGuideExternalTitle': 'Using Nutstore, iCloud, or another third-party sync',
+      'settings.syncGuideExternalStep1': 'Sync the whole Vault (including MAPcalender/ and the plugin folder) with the tool.',
+      'settings.syncGuideExternalStep2': 'Wait for sync to finish before opening on another device; do not edit on two devices at once.',
       'settings.clearYes': 'Clear everything',
       'settings.clearNo': 'Cancel',
       'settings.save': 'Save settings',
@@ -1492,6 +1538,7 @@ window.__ModuleLoader__.load({
       'cases.tabEmpty': 'No cases in this category yet.',
       'cases.select': 'Choose a case to view its file',
       'cases.sessions': '{count}',
+      'cases.sessionNumber': 'Session {number}',
       'cases.hours': '{hours} hours',
       'cases.leaves': '{count} leaves',
       'cases.moves': '{count} rescheduled',
@@ -2600,7 +2647,7 @@ window.__ModuleLoader__.load({
         0% { transform: translate3d(0, -10px, 0) rotate(0deg); opacity: 1; }
         100% { transform: translate3d(var(--cs-confetti-drift, 40px), 108vh, 0) rotate(var(--cs-confetti-rotate, 540deg)); opacity: 0; }
       }
-      .cs-event__main { flex: 1; min-width: 0; }
+      .cs-event__main { flex: 1; min-width: 0; max-width: 100%; }
       .cs-event__time { color: var(--dsw-alias-label-secondary); font-size: 10px; font-variant-numeric: tabular-nums; }
       .cs-event__name {
         margin-top: 2px;
@@ -2622,6 +2669,10 @@ window.__ModuleLoader__.load({
       }
       .cs-pill--tone-screening {
         background: color-mix(in srgb, var(--cs-screening) 19%, var(--dsw-alias-bg-layer-1));
+      }
+      .cs-pill--session {
+        color: var(--dsw-alias-brand-primary);
+        background: color-mix(in srgb, var(--dsw-alias-brand-primary) 10%, var(--dsw-alias-bg-layer-1));
       }
       .cs-pill--tone-online {
         background: color-mix(in srgb, var(--cs-online) 14%, var(--dsw-alias-bg-layer-1));
@@ -2673,13 +2724,13 @@ window.__ModuleLoader__.load({
         50% { box-shadow: 0 0 0 5px color-mix(in srgb, var(--dsw-alias-state-error-primary) 55%, transparent); }
       }
       .cs-event--ball {
-        border-radius: 999px;
+        border-radius: 18px;
         border-left-width: 0;
-        padding-left: 14px;
+        padding-left: 12px;
         box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--dsw-alias-label-primary) 9%, transparent);
       }
       .cs-chip--ball {
-        border-radius: 999px;
+        border-radius: 14px;
         border-left-width: 0;
         padding-left: 8px;
         box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--dsw-alias-label-primary) 8%, transparent);
@@ -2701,6 +2752,10 @@ window.__ModuleLoader__.load({
       .cs-supervisor__meta { color: var(--dsw-alias-label-secondary); font-size: 10px; }
       .cs-supervisor__body { padding-top: 8px; }
       .cs-supervisor__row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 5px 0; border-top: 1px solid var(--dsw-alias-border-l1); font-size: 11px; }
+      .cs-supervisor__date { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; min-width: 0; max-width: 100%; }
+      .cs-supervisor__date .cs-wdate { flex: 0 1 190px; width: 190px; max-width: 100%; }
+      .cs-supervisor__date .cs-wdate__trigger { width: 100%; height: 30px; padding: 0 6px; font-size: 11px; }
+      .cs-syncv3 { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--dsw-alias-border-l1); }
       .cs-syncv3 { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--dsw-alias-border-l1); }
       .cs-event__note {
         margin-top: 6px;
@@ -2711,20 +2766,24 @@ window.__ModuleLoader__.load({
       }
       .cs-event__actions { display: flex; gap: 1px; align-self: flex-start; opacity: 0.45; transition: opacity 120ms ease; }
       .cs-event:hover .cs-event__actions, .cs-event:focus-within .cs-event__actions { opacity: 1; }
-      .cs-noteactions { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; margin-top: 7px; }
+      .cs-noteactions { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; margin-top: 7px; max-width: 100%; min-width: 0; }
       .cs-notebtn {
         appearance: none;
         display: inline-flex;
         align-items: center;
         gap: 4px;
-        height: 24px;
-        padding: 0 8px;
+        max-width: 100%;
+        min-height: 24px;
+        height: auto;
+        padding: 3px 8px;
         border: 1px solid var(--dsw-alias-border-l1);
         border-radius: 7px;
         background: var(--dsw-alias-bg-layer-1);
         color: var(--dsw-alias-label-secondary);
         font: inherit;
         font-size: 10px;
+        line-height: 1.2;
+        white-space: normal;
         cursor: pointer;
       }
       .cs-notebtn:hover { color: var(--dsw-alias-brand-primary); border-color: var(--dsw-alias-brand-primary); }
@@ -2736,8 +2795,8 @@ window.__ModuleLoader__.load({
         display: flex;
         flex-direction: column;
         gap: 2px;
-        min-width: 160px;
-        max-width: 280px;
+        min-width: min(160px, 100%);
+        max-width: min(280px, 100%);
         padding: 5px;
         border: 1px solid var(--dsw-alias-border-l1);
         border-radius: 8px;
@@ -2779,7 +2838,7 @@ window.__ModuleLoader__.load({
         background: color-mix(in srgb, var(--dsw-alias-brand-primary) 7%, var(--dsw-alias-bg-layer-1));
       }
 
-      .cs-settings { width: 100%; max-width: 880px; display: flex; flex-direction: column; gap: 16px; }
+      .cs-settings { width: 100%; max-width: 880px; min-width: 0; display: flex; flex-direction: column; gap: 16px; }
       .cs-settings__tabs {
         display: flex;
         flex-wrap: wrap;
@@ -2814,7 +2873,8 @@ window.__ModuleLoader__.load({
       .cs-settings--tab-notes .cs-settings__section--notes,
       .cs-settings--tab-templates .cs-settings__section--templates,
       .cs-settings--tab-personalize .cs-settings__section--personalize,
-      .cs-settings--tab-data .cs-settings__section--data { display: block; }
+      .cs-settings--tab-data .cs-settings__section--data,
+      .cs-settings--tab-about .cs-settings__section--about { display: block; }
       .cs-settings__head { display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; }
       .cs-settings__back {
         display: inline-flex;
@@ -2831,6 +2891,8 @@ window.__ModuleLoader__.load({
       }
       .cs-settings__back:hover { color: var(--dsw-alias-label-primary); }
       .cs-section {
+        min-width: 0;
+        max-width: 100%;
         padding: 21px 23px;
         border: 1px solid var(--dsw-alias-border-l1);
         border-radius: 16px;
@@ -2839,12 +2901,15 @@ window.__ModuleLoader__.load({
       .cs-section__head { display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; margin-bottom: 16px; }
       .cs-section__title { margin: 0; font-size: 15px; font-weight: 620; }
       .cs-section__hint { max-width: 540px; margin: 5px 0 0; color: var(--dsw-alias-label-secondary); font-size: 12px; line-height: 1.55; }
-      .cs-fieldgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+      .cs-fieldgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
       .cs-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
       .cs-label { color: var(--dsw-alias-label-secondary); font-size: 11px; font-weight: 600; }
-      .cs-inputwrap { position: relative; display: flex; align-items: center; }
+      .cs-inputwrap { position: relative; display: flex; align-items: center; min-width: 0; max-width: 100%; }
+      .cs-inputwrap > .cs-input { min-width: 0; }
       .cs-input {
         width: 100%;
+        min-width: 0;
+        max-width: 100%;
         height: 36px;
         padding: 0 10px;
         border: 1px solid var(--dsw-alias-border-l1);
@@ -2861,6 +2926,20 @@ window.__ModuleLoader__.load({
         border-color: var(--dsw-alias-brand-primary);
       }
       .cs-input--number { padding-right: 44px; font-variant-numeric: tabular-nums; }
+      .cs-wdate { position: relative; min-width: 0; max-width: 100%; }
+      .cs-wdate__trigger { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; text-align: left; cursor: pointer; }
+      .cs-wdate__chevron { color: var(--dsw-alias-label-secondary); font-size: 11px; }
+      .cs-wdate__panel { margin-top: 6px; padding: 10px; border: 1px solid var(--dsw-alias-border-l1); border-radius: 12px; background: var(--dsw-alias-bg-layer-1); max-width: 100%; }
+      .cs-wdate__head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 7px; }
+      .cs-wdate__month { font-size: 12px; font-weight: 620; }
+      .cs-wdate__grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; }
+      .cs-wdate__weekday { padding: 2px 0; color: var(--dsw-alias-label-secondary); font-size: 9px; text-align: center; }
+      .cs-wdate__blank, .cs-wdate__day { min-width: 0; height: 30px; }
+      .cs-wdate__blank { display: block; }
+      .cs-wdate__day { appearance: none; padding: 0; border: 1px solid transparent; border-radius: 8px; background: transparent; color: var(--dsw-alias-label-primary); font: inherit; font-size: 11px; cursor: pointer; }
+      .cs-wdate__day:hover:not(:disabled) { background: var(--dsw-alias-bg-layer-2); }
+      .cs-wdate__day.is-disabled { color: var(--dsw-alias-label-secondary); opacity: 0.28; cursor: default; }
+      .cs-wdate__day.is-selected { border-color: var(--dsw-alias-brand-primary); background: var(--dsw-alias-brand-primary); color: #fff; opacity: 1; }
       .cs-inputwrap__suffix {
         position: absolute;
         right: 11px;
@@ -3115,6 +3194,17 @@ window.__ModuleLoader__.load({
       .cs-noteopts { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-bottom: 14px; }
       .cs-check { display: inline-flex; align-items: center; gap: 7px; color: var(--dsw-alias-label-secondary); font-size: 11px; cursor: pointer; }
       .cs-check input { width: 15px; height: 15px; accent-color: var(--dsw-alias-brand-primary); }
+      .cs-seg.cs-seg--records { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .cs-seg--records .cs-seg__btn { align-items: flex-start; padding: 8px 10px; }
+      .cs-recordtoolbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+      .cs-recordcount { color: var(--dsw-alias-label-secondary); font-size: 10px; font-variant-numeric: tabular-nums; }
+      .cs-recordlist { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; max-height: 420px; overflow: auto; padding: 1px; overscroll-behavior: contain; }
+      .cs-recordrow { display: grid; grid-template-columns: 18px minmax(0, 1fr) auto; align-items: center; gap: 9px; padding: 8px 10px; border: 1px solid var(--dsw-alias-border-l1); border-radius: 9px; background: var(--dsw-alias-bg-base); cursor: pointer; }
+      .cs-recordrow:hover { border-color: var(--dsw-alias-border-l2); background: var(--dsw-alias-bg-layer-2); }
+      .cs-recordrow.is-selected { border-color: color-mix(in srgb, var(--dsw-alias-brand-primary) 45%, var(--dsw-alias-border-l1)); background: color-mix(in srgb, var(--dsw-alias-brand-primary) 8%, var(--dsw-alias-bg-layer-1)); }
+      .cs-recordrow input { width: 15px; height: 15px; margin: 0; accent-color: var(--dsw-alias-brand-primary); }
+      .cs-recordrow__name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; }
+      .cs-recordrow__meta { color: var(--dsw-alias-label-secondary); font-size: 10px; font-variant-numeric: tabular-nums; white-space: nowrap; }
       .cs-taglist { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 7px; }
       .cs-tag {
         display: inline-flex;
@@ -3128,7 +3218,7 @@ window.__ModuleLoader__.load({
       }
       .cs-tag__remove { appearance: none; border: 0; background: transparent; color: inherit; font: inherit; cursor: pointer; padding: 0 1px; line-height: 1; }
       .cs-tagadd { display: flex; gap: 7px; }
-      .cs-tagadd .cs-input { flex: 1 1 auto; }
+      .cs-tagadd .cs-input { flex: 1 1 auto; min-width: 0; }
       .cs-casedetail__name { margin: 0; font-size: 20px; font-weight: 650; letter-spacing: -0.015em; overflow-wrap: anywhere; }
       .cs-casedetail__namerow { display: flex; align-items: center; gap: 4px; }
       .cs-casedetail__namerow .cs-iconbtn { opacity: 0.45; }
@@ -3324,7 +3414,7 @@ window.__ModuleLoader__.load({
       .cs-seg__body { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
       .cs-seg__title { font-weight: 600; }
       .cs-seg__meta { color: var(--dsw-alias-label-secondary); font-size: 10px; }
-      .cs-timegrid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+      .cs-timegrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
       .cs-timepick { display: flex; align-items: center; gap: 5px; }
       .cs-timepick__select {
         height: 36px;
@@ -3473,6 +3563,15 @@ window.__ModuleLoader__.load({
       .cs-dialog__closebtn { align-self: flex-start; padding: 3px 10px; font-size: 11px; }
       .cs-dialog--template { max-width: 600px; }
       .cs-dataactions { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px; }
+      .cs-syncguide { margin: 0 0 14px; padding: 11px 13px; border: 1px solid var(--dsw-alias-border-l1); border-radius: 11px; background: var(--dsw-alias-bg-layer-2); color: var(--dsw-alias-label-secondary); font-size: 11px; line-height: 1.55; max-width: 100%; min-width: 0; }
+      .cs-syncguide__title { margin-bottom: 5px; color: var(--dsw-alias-label-primary); font-size: 11px; font-weight: 620; }
+      .cs-syncguide__subtitle { margin: 8px 0 3px; color: var(--dsw-alias-label-primary); font-size: 11px; font-weight: 600; }
+      .cs-syncguide__list { margin: 0; padding-left: 18px; max-width: 100%; overflow-wrap: anywhere; }
+      .cs-syncguide__list li { margin: 2px 0; }
+      .cs-about { display: flex; flex-direction: column; gap: 10px; }
+      .cs-about__row { display: grid; grid-template-columns: 90px minmax(0, 1fr); align-items: center; gap: 10px; padding: 9px 0; border-top: 1px solid var(--dsw-alias-border-l1); font-size: 12px; }
+      .cs-about__row:first-child { border-top: 0; }
+      .cs-about__label { color: var(--dsw-alias-label-secondary); font-size: 11px; }
       .cs-dataactions .cs-confirm { flex: 1 1 260px; }
       .cs-templatepanel { display: flex; flex-direction: column; gap: 11px; }
       .cs-templatebar { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
@@ -3516,7 +3615,7 @@ window.__ModuleLoader__.load({
         .cs-chip__time { display: none; }
         .cs-calhead { padding: 12px; }
         .cs-monthtitle { margin: 0 4px; font-size: 14px; }
-        .cs-fieldgrid, .cs-timegrid { grid-template-columns: 1fr; }
+        .cs-fieldgrid, .cs-timegrid { grid-template-columns: minmax(0, 1fr); }
         .cs-section { padding: 17px; }
         .cs-casedetail { padding: 17px; }
         .cs-casedetail__name { font-size: 18px; }
@@ -3747,7 +3846,10 @@ window.__ModuleLoader__.load({
         .cs-chip__name { font-size: 9px; }
         .cs-settings__tabs { flex-wrap: nowrap; }
         .cs-settings__tab { flex: 0 0 auto; }
-        .cs-fieldgrid { grid-template-columns: 1fr; }
+        .cs-fieldgrid { grid-template-columns: minmax(0, 1fr); }
+        .cs-settings, .cs-settings__section, .cs-section, .cs-fieldgrid > *, .cs-timegrid > * { min-width: 0; max-width: 100%; }
+        .cs-settings .cs-input, .cs-settings .cs-textarea { width: 100%; max-width: 100%; min-width: 0; }
+        .cs-tagadd { flex-wrap: wrap; }
         .cs-dialog { width: calc(100vw - 24px); max-height: 92dvh; }
         .cs-dialog__body { max-height: calc(92dvh - 150px); overflow: auto; }
         .cs-newchooser { grid-template-columns: 1fr; }
@@ -3782,6 +3884,9 @@ window.__ModuleLoader__.load({
         .cs-daypanel__body { gap: 7px; }
         .cs-event { padding: 8px; }
         .cs-event__name { font-size: 12px; }
+        .cs-seg--records .cs-seg__btn { padding: 7px 8px; }
+        .cs-recordrow { grid-template-columns: 18px minmax(0, 1fr); }
+        .cs-recordrow__meta { grid-column: 2; }
       }
     `;
 
@@ -4078,6 +4183,22 @@ window.__ModuleLoader__.load({
 
     function weekStartKey(key) {
       return dateKey(startOfWeek(parseDateKey(key)));
+    }
+
+    function oneToOneOccurrenceIndex(startDate, oneToOneDate, fallbackEvery) {
+      if (isValidDateKey(startDate) && isValidDateKey(oneToOneDate) && oneToOneDate >= startDate) {
+        const start = parseDateKey(startDate);
+        const weekOffset = Math.floor(daysBetweenDateKeys(startDate, oneToOneDate) / 7);
+        const occurrence = addDays(start, weekOffset * 7);
+        const occurrenceMonth = occurrence.getFullYear() * 12 + occurrence.getMonth();
+        let indexInMonth = 0;
+        for (let week = 0; week < weekOffset; week += 1) {
+          const prior = addDays(start, week * 7);
+          if (prior.getFullYear() * 12 + prior.getMonth() === occurrenceMonth) indexInMonth += 1;
+        }
+        return indexInMonth;
+      }
+      return Math.max(0, (Number(fallbackEvery) || 3) - 1);
     }
 
     function isValidTime(value) {
@@ -6721,6 +6842,9 @@ window.__ModuleLoader__.load({
                           status
                             ? h('span', { className: `cs-pill cs-pill--status-${event.status}` }, status)
                             : null,
+                          event.kind === 'consultation'
+                            ? h('span', { className: 'cs-pill cs-pill--session' }, t('cases.sessionNumber', { number: consultationNumber(data, event) }))
+                            : null,
                           h('span', { className: `cs-pill cs-pill--tone-${tone}` }, eventTypeLabel(event, t)),
                           event.kind === 'supervision' && event.supervisorName
                             ? h('span', { className: 'cs-pill' }, event.supervisorName)
@@ -8126,7 +8250,7 @@ window.__ModuleLoader__.load({
       );
     }
 
-    function SettingsPage({ data, onBack, onSave, onClear, onExport, onImport, onSaveTemplates, preferences, onSavePreferences, onPreviewConfetti, onDeleteSupervision, onDeleteAllSupervisions, onDeleteRecords, v3Available, syncV3Status, syncV3Counts, syncV3Conflicts, onMigrateSyncV3, onCheckSyncV3, onExportSyncDiagnostics, syncInfo, onResolveSyncConflict, onPreviewSyncSource, onConnectVault, onBrowserRecovery, onResolveSimple, initialSettingsTab, onSettingsTab, t }) {
+    function SettingsPage({ data, onBack, onSave, onClear, onExport, onImport, onSaveTemplates, preferences, onSavePreferences, onPreviewConfetti, onDeleteSupervision, onDeleteAllSupervisions, onDeleteRecords, onUpdateSupervisionOneToOneDate, v3Available, syncV3Status, syncV3Counts, syncV3Conflicts, onMigrateSyncV3, onCheckSyncV3, onExportSyncDiagnostics, syncInfo, onResolveSyncConflict, onPreviewSyncSource, onConnectVault, onBrowserRecovery, onResolveSimple, initialSettingsTab, onSettingsTab, t }) {
       const [periods, setPeriods] = React.useState(() =>
         data.settings.periods.map((period) => ({
           ...period,
@@ -8192,6 +8316,11 @@ window.__ModuleLoader__.load({
             (item) => (String(item.supervisorName || '').trim() || t('supervision.unnamed')) === name,
           ),
         }));
+      const recordCounts = {
+        consultation: (data.events || []).filter((event) => event.kind === 'consultation').length,
+        screening: (data.events || []).filter((event) => event.kind === 'screening').length,
+        custom: (data.customEvents || []).length,
+      };
       const recordList = (
         recordCategory === 'custom'
           ? data.customEvents || []
@@ -8348,6 +8477,7 @@ window.__ModuleLoader__.load({
             ['templates', 'settings.tabTemplates'],
             ['personalize', 'settings.tabPersonalize'],
             ['data', 'settings.tabData'],
+            ['about', 'settings.tabAbout'],
           ].map(([tabId, labelKey]) =>
             h(
               'button',
@@ -8678,9 +8808,23 @@ window.__ModuleLoader__.load({
                           h(
                             'div',
                             { className: 'cs-supervisor__row', key: item.id },
-                            h('span', null, item.supervisionType === 'group' ? t('supervision.group') : item.oneToOneDate ? t('supervision.oneToOne') : t('supervision.individual')),
+                            h('span', null, item.supervisionType === 'group' ? t('supervision.group') : t('supervision.individual')),
                             h('span', { className: 'cs-supervisor__meta' }, `${item.startDate} · ${item.startTime} → ${item.endDate}`),
-                            item.oneToOneDate ? h('span', { className: 'cs-supervisor__meta' }, `${t('supervision.oneToOneDate')}: ${item.oneToOneDate}`) : null,
+                            item.supervisionType === 'individual'
+                              ? h(
+                                  'div',
+                                  { className: 'cs-supervisor__date' },
+                                  h('span', { className: 'cs-supervisor__meta' }, t('supervision.oneToOneDate')),
+                                  h(WeekdayDatePicker, {
+                                    value: item.oneToOneDate || '',
+                                    min: item.startDate,
+                                    max: item.endDate,
+                                    weekday: isValidDateKey(item.startDate) ? parseDateKey(item.startDate).getDay() : new Date().getDay(),
+                                    onChange: (value) => onUpdateSupervisionOneToOneDate(item.id, value),
+                                    t,
+                                  }),
+                                )
+                              : null,
                           ),
                         )
                       : h('p', { className: 'cs-section__hint' }, t('settings.supervisorNoSeries')),
@@ -8772,18 +8916,27 @@ window.__ModuleLoader__.load({
           ),
           h(
             'div',
-            { className: 'cs-seg', role: 'group' },
+            { className: 'cs-seg cs-seg--records', role: 'group' },
             [['consultation', 'settings.recordsConsultation'], ['screening', 'settings.recordsScreening'], ['custom', 'settings.recordsCustom']].map(([category, key]) =>
-              h('button', {
-                key: category,
-                type: 'button',
-                className: 'cs-seg__btn',
-                'aria-pressed': recordCategory === category,
-                onClick: () => {
-                  setRecordCategory(category);
-                  setRecordSelected([]);
+              h(
+                'button',
+                {
+                  key: category,
+                  type: 'button',
+                  className: 'cs-seg__btn',
+                  'aria-pressed': recordCategory === category,
+                  onClick: () => {
+                    setRecordCategory(category);
+                    setRecordSelected([]);
+                  },
                 },
-              }, t(key)),
+                h(
+                  'span',
+                  { className: 'cs-seg__body' },
+                  h('span', { className: 'cs-seg__title' }, t(key)),
+                  h('span', { className: 'cs-seg__meta' }, t('settings.recordsCount', { count: recordCounts[category] })),
+                ),
+              ),
             ),
           ),
           recordList.length > 0
@@ -8791,14 +8944,19 @@ window.__ModuleLoader__.load({
                 React.Fragment,
                 null,
                 h(
-                  'label',
-                  { className: 'cs-check' },
-                  h('input', {
-                    type: 'checkbox',
-                    checked: recordSelected.length === recordList.length && recordList.length > 0,
-                    onChange: (event) => setRecordSelected(event.target.checked ? recordList.map((item) => item.id) : []),
-                  }),
-                  h('span', null, t('settings.selectAll')),
+                  'div',
+                  { className: 'cs-recordtoolbar' },
+                  h(
+                    'label',
+                    { className: 'cs-check' },
+                    h('input', {
+                      type: 'checkbox',
+                      checked: recordSelected.length === recordList.length && recordList.length > 0,
+                      onChange: (event) => setRecordSelected(event.target.checked ? recordList.map((item) => item.id) : []),
+                    }),
+                    h('span', null, t('settings.selectAll')),
+                  ),
+                  h('span', { className: 'cs-recordcount' }, t('settings.recordsSelected', { selected: recordSelected.length, total: recordList.length })),
                 ),
                 h(
                   'div',
@@ -8806,7 +8964,7 @@ window.__ModuleLoader__.load({
                   recordList.map((item) =>
                     h(
                       'label',
-                      { className: 'cs-recordrow', key: item.id },
+                      { className: `cs-recordrow${recordSelected.includes(item.id) ? ' is-selected' : ''}`, key: item.id },
                       h('input', {
                         type: 'checkbox',
                         checked: recordSelected.includes(item.id),
@@ -9171,6 +9329,27 @@ window.__ModuleLoader__.load({
           ),
           h(
             'div',
+            { className: 'cs-syncguide' },
+            h('div', { className: 'cs-syncguide__title' }, t('settings.syncGuideTitle')),
+            h('h4', { className: 'cs-syncguide__subtitle' }, t('settings.syncGuideObsidianTitle')),
+            h(
+              'ol',
+              { className: 'cs-syncguide__list' },
+              h('li', null, t('settings.syncGuideObsidianStep1')),
+              h('li', null, t('settings.syncGuideObsidianStep2')),
+              h('li', null, t('settings.syncGuideObsidianStep3')),
+              h('li', null, t('settings.syncGuideObsidianStep4')),
+            ),
+            h('h4', { className: 'cs-syncguide__subtitle' }, t('settings.syncGuideExternalTitle')),
+            h(
+              'ul',
+              { className: 'cs-syncguide__list' },
+              h('li', null, t('settings.syncGuideExternalStep1')),
+              h('li', null, t('settings.syncGuideExternalStep2')),
+            ),
+          ),
+          h(
+            'div',
             { className: 'cs-dataactions' },
             h(
               'button',
@@ -9219,6 +9398,22 @@ window.__ModuleLoader__.load({
           h('details', { className: 'cs-advanced-data' },
             h('summary', null, window.MapCalendarRecoveryUI.tr('高级设置', 'Advanced settings')),
           h(SyncReviewPanel, { info: syncInfo, available: v3Available, onConnect: onConnectVault, onRecovery: onBrowserRecovery, onMigrate: onMigrateSyncV3, onCheck: onCheckSyncV3, onExport: onExportSyncDiagnostics, onResolve: onResolveSyncConflict, onPreview: onPreviewSyncSource, t }),
+          ),
+        ),
+        h(
+          'section',
+          { className: 'cs-section cs-settings__section cs-settings__section--about' },
+          h(
+            'div',
+            { className: 'cs-section__head' },
+            h('div', null, h('h2', { className: 'cs-section__title' }, t('settings.aboutTitle')), h('p', { className: 'cs-section__hint' }, t('settings.aboutHint'))),
+          ),
+          h(
+            'div',
+            { className: 'cs-about' },
+            h('div', { className: 'cs-about__row' }, h('span', { className: 'cs-about__label' }, t('settings.aboutAuthor')), h('span', null, 'YUTOj')),
+            h('div', { className: 'cs-about__row' }, h('span', { className: 'cs-about__label' }, t('settings.aboutVersion')), h('span', null, PLUGIN_VERSION)),
+            h('div', { className: 'cs-about__row' }, h('span', { className: 'cs-about__label' }, t('settings.aboutProject')), h('span', null, 'MAPCalendar')),
           ),
         ),
         h(
@@ -9358,6 +9553,98 @@ window.__ModuleLoader__.load({
       );
     }
 
+    function WeekdayDatePicker({ value, min, max, weekday, onChange, t }) {
+      const anchor = isValidDateKey(value)
+        ? parseDateKey(value)
+        : isValidDateKey(min)
+          ? parseDateKey(min)
+          : new Date();
+      const [open, setOpen] = React.useState(false);
+      const [view, setView] = React.useState(() => ({ year: anchor.getFullYear(), month: anchor.getMonth() }));
+      React.useEffect(() => {
+        if (!open) return;
+        const target = isValidDateKey(value)
+          ? parseDateKey(value)
+          : isValidDateKey(min)
+            ? parseDateKey(min)
+            : new Date();
+        setView({ year: target.getFullYear(), month: target.getMonth() });
+      }, [open, value, min, max]);
+      const minDate = isValidDateKey(min) ? parseDateKey(min) : null;
+      const maxDate = isValidDateKey(max) ? parseDateKey(max) : null;
+      const first = new Date(view.year, view.month, 1);
+      const leading = (first.getDay() + 6) % 7;
+      const daysInMonth = new Date(view.year, view.month + 1, 0).getDate();
+      const monthKey = view.year * 12 + view.month;
+      const minMonth = minDate ? minDate.getFullYear() * 12 + minDate.getMonth() : null;
+      const maxMonth = maxDate ? maxDate.getFullYear() * 12 + maxDate.getMonth() : null;
+      const canPrev = minMonth === null || monthKey > minMonth;
+      const canNext = maxMonth === null || monthKey < maxMonth;
+      function moveMonth(amount) {
+        const next = new Date(view.year, view.month + amount, 1);
+        setView({ year: next.getFullYear(), month: next.getMonth() });
+      }
+      const cells = [];
+      for (let index = 0; index < leading; index += 1) cells.push(null);
+      for (let day = 1; day <= daysInMonth; day += 1) cells.push(new Date(view.year, view.month, day));
+      const selectedKey = isValidDateKey(value) ? value : '';
+      return h(
+        'div',
+        { className: 'cs-wdate' },
+        h(
+          'button',
+          {
+            type: 'button',
+            className: 'cs-input cs-wdate__trigger',
+            'aria-expanded': open,
+            onClick: () => setOpen((previous) => !previous),
+          },
+          h('span', null, value ? `${formatShortDateKey(value, t, true)} · ${weekdayName(parseDateKey(value), t)}` : t('supervision.pickDate')),
+          h('span', { className: 'cs-wdate__chevron', 'aria-hidden': true }, '▾'),
+        ),
+        open
+          ? h(
+              'div',
+              { className: 'cs-wdate__panel' },
+              h(
+                'div',
+                { className: 'cs-wdate__head' },
+                h('button', { type: 'button', className: 'cs-iconbtn', disabled: !canPrev, onClick: () => moveMonth(-1), 'aria-label': t('supervision.prevMonth') }, '‹'),
+                h('span', { className: 'cs-wdate__month' }, new Intl.DateTimeFormat(t('format.locale'), { year: 'numeric', month: 'long' }).format(first)),
+                h('button', { type: 'button', className: 'cs-iconbtn', disabled: !canNext, onClick: () => moveMonth(1), 'aria-label': t('supervision.nextMonth') }, '›'),
+              ),
+              h(
+                'div',
+                { className: 'cs-wdate__grid' },
+                WEEKDAY_KEYS.map((key) => h('span', { className: 'cs-wdate__weekday', key }, t(key))),
+                ...cells.map((dayDate, index) => {
+                  if (!dayDate) return h('span', { className: 'cs-wdate__blank', key: `blank-${index}` });
+                  const key = dateKey(dayDate);
+                  const allowedWeekday = dayDate.getDay() === weekday;
+                  const allowedRange = (!minDate || dayDate >= minDate) && (!maxDate || dayDate <= maxDate);
+                  const allowed = allowedWeekday && allowedRange;
+                  return h(
+                    'button',
+                    {
+                      key: `day-${key}`,
+                      type: 'button',
+                      className: `cs-wdate__day${allowed ? '' : ' is-disabled'}${selectedKey === key ? ' is-selected' : ''}`,
+                      disabled: !allowed,
+                      onClick: () => {
+                        if (!allowed) return;
+                        onChange(key);
+                        setOpen(false);
+                      },
+                    },
+                    dayDate.getDate(),
+                  );
+                }),
+              ),
+            )
+          : null,
+      );
+    }
+
     function EntryDialog({ initial, cases, series, privacy, caseRecord, preferences, onSave, onSaveSupervision, onSaveCustom, supervisionSettings, semesterSettings, onClose, onCloseCase, t }) {
       const isEdit = Boolean(initial.id);
       const initialExtra = initial.kind === 'supervision' || initial.kind === 'custom';
@@ -9491,13 +9778,31 @@ window.__ModuleLoader__.load({
         if (repeat && isValidDateKey(value) && (!repeatEnd || repeatEnd < value)) {
           setRepeatEnd(defaultRepeatEnd(value, semesterSettings && semesterSettings.currentEnd));
         }
+        if (
+          isValidDateKey(value) &&
+          kind === 'supervision' &&
+          supervisionType === 'individual' &&
+          oneToOneDate &&
+          isValidDateKey(oneToOneDate) &&
+          (parseDateKey(value).getDay() !== parseDateKey(oneToOneDate).getDay() || oneToOneDate < value)
+        ) {
+          setOneToOneDate(dateKey(addDays(parseDateKey(value), 7)));
+        }
       }
 
       function toggleRepeat() {
         const next = !repeat;
         setRepeat(next);
-        if (next && (!repeatEnd || !isValidDateKey(repeatEnd) || repeatEnd < date)) {
-          setRepeatEnd(defaultRepeatEnd(date, semesterSettings && semesterSettings.currentEnd));
+        if (next) {
+          let end = repeatEnd;
+          if (!end || !isValidDateKey(end) || end < date) {
+            end = defaultRepeatEnd(date, semesterSettings && semesterSettings.currentEnd);
+            setRepeatEnd(end);
+          }
+          if (kind === 'supervision' && supervisionType === 'individual' && !oneToOneDate && isValidDateKey(date)) {
+            const candidate = dateKey(addDays(parseDateKey(date), 7));
+            setOneToOneDate(candidate <= end ? candidate : date);
+          }
         }
       }
 
@@ -9541,7 +9846,7 @@ window.__ModuleLoader__.load({
               repeat: !isEdit && repeat,
               repeatEnd: !isEdit && repeat ? repeatEnd : undefined,
               specialStart: isValidTime(specialStart) ? specialStart : start,
-              oneToOneDate: '',
+              oneToOneDate: isValidDateKey(oneToOneDate) ? oneToOneDate : '',
               oneToOneStart: isValidTime(oneToOneStart) ? oneToOneStart : start,
               oneToOneMinutes: timeRangeMinutes(oneToOneStart, oneToOneEnd) || supervisionSettings.shortMinutes,
               baseMinutes: supervisionSettings.baseMinutes,
@@ -9628,6 +9933,10 @@ window.__ModuleLoader__.load({
           if (kind === 'supervision' && supervisionType === 'individual' && repeat) {
             if (!isValidTime(oneToOneEnd) || timeRangeMinutes(oneToOneStart, oneToOneEnd) < 5) {
               setError(t('form.error.oneToOneRange'));
+              return;
+            }
+            if (oneToOneDate && (!isValidDateKey(oneToOneDate) || oneToOneDate < date || (isValidDateKey(repeatEnd) && oneToOneDate > repeatEnd))) {
+              setError(t('form.error.oneToOneDate'));
               return;
             }
           }
@@ -10069,32 +10378,55 @@ window.__ModuleLoader__.load({
                                   end: formatShortDateKey(repeatEnd, t, true),
                                 }),
                           ),
-                          kind === 'supervision' && supervisionType === 'individual'
-                            ? h(
-                                React.Fragment,
-                                null,
-                                h('div', { className: 'cs-timegrid' },
-                                  h(
-                                    'label',
-                                    { className: 'cs-field' },
-                                    h('span', { className: 'cs-label' }, t('supervision.oneToOneStart')),
-                                    h('input', { className: 'cs-input', type: 'time', step: 300, value: oneToOneStart, onChange: (event) => setOneToOneStart(event.target.value) }),
-                                  ),
-                                  h(
-                                    'label',
-                                    { className: 'cs-field' },
-                                    h('span', { className: 'cs-label' }, t('supervision.oneToOneEnd')),
-                                    h('input', { className: 'cs-input', type: 'time', step: 300, value: oneToOneEnd, onChange: (event) => setOneToOneEnd(event.target.value) }),
-                                  ),
-                                ),
-                                h('span', { className: 'cs-fieldhint' }, t('supervision.oneToOneHint', { every: supervisionSettings.specialEvery })),
-                                h('span', { className: 'cs-fieldhint' }, t('supervision.oneToOneAutoHint')),
-                              )
-                            : kind === 'supervision'
-                              ? h('div', { className: 'cs-inlinenote' }, t('supervision.groupRepeatHint'))
-                              : null,
+                          kind === 'supervision' && supervisionType === 'group'
+                            ? h('div', { className: 'cs-inlinenote' }, t('supervision.groupRepeatHint'))
+                            : null,
                         )
                       : null,
+                  )
+                : null,
+              !isEdit && kind === 'supervision' && supervisionType === 'individual'
+                ? h(
+                    React.Fragment,
+                    null,
+                    h(
+                      'div',
+                      { className: 'cs-field' },
+                      h('span', { className: 'cs-label' }, t('supervision.oneToOneDate')),
+                      h(WeekdayDatePicker, {
+                        value: oneToOneDate,
+                        min: date,
+                        max: repeat ? repeatEnd || undefined : undefined,
+                        weekday: isValidDateKey(date) ? parseDateKey(date).getDay() : new Date().getDay(),
+                        onChange: (value) => {
+                          setOneToOneDate(value);
+                          if (!value || !isValidDateKey(date)) return;
+                          if (!repeat) setRepeat(true);
+                          if (!repeatEnd || !isValidDateKey(repeatEnd) || repeatEnd < date || repeatEnd < value) {
+                            const fallback = defaultRepeatEnd(date, semesterSettings && semesterSettings.currentEnd);
+                            setRepeatEnd(fallback < value ? value : fallback);
+                          }
+                        },
+                        t,
+                      }),
+                      h('span', { className: 'cs-fieldhint' }, t('supervision.oneToOneAfterHint')),
+                    ),
+                    h('div', { className: 'cs-timegrid' },
+                      h(
+                        'label',
+                        { className: 'cs-field' },
+                        h('span', { className: 'cs-label' }, t('supervision.oneToOneStart')),
+                        h('input', { className: 'cs-input', type: 'time', step: 300, value: oneToOneStart, onChange: (event) => setOneToOneStart(event.target.value) }),
+                        h('span', { className: 'cs-fieldhint' }, t('supervision.oneToOneHint')),
+                      ),
+                      h(
+                        'label',
+                        { className: 'cs-field' },
+                        h('span', { className: 'cs-label' }, t('supervision.oneToOneEnd')),
+                        h('input', { className: 'cs-input', type: 'time', step: 300, value: oneToOneEnd, onChange: (event) => setOneToOneEnd(event.target.value) }),
+                      ),
+                    ),
+                    h('span', { className: 'cs-fieldhint' }, t('supervision.oneToOneAutoHint')),
                   )
                 : null,
               h(
@@ -11504,6 +11836,11 @@ window.__ModuleLoader__.load({
           });
           const coveredBaseDates = new Map();
           if (payload.supervisionType === 'individual') {
+            const targetIndex = oneToOneOccurrenceIndex(
+              payload.date,
+              payload.oneToOneDate,
+              config.specialEvery,
+            );
             const byMonth = new Map();
             for (const occurrence of occurrences) {
               const key = occurrence.date.slice(0, 7);
@@ -11512,7 +11849,7 @@ window.__ModuleLoader__.load({
             }
             for (const monthOccurrences of byMonth.values()) {
               if (monthOccurrences.length === 0) continue;
-              const index = Math.min(config.specialEvery - 1, monthOccurrences.length - 1);
+              const index = Math.min(targetIndex, monthOccurrences.length - 1);
               const target = monthOccurrences[index];
               coveredBaseDates.set(target.date, target.date);
             }
@@ -11676,6 +12013,60 @@ window.__ModuleLoader__.load({
         showFlash(editing ? t('flash.updated') : payload.repeat ? t('flash.customRecurring') : t('flash.customCreated'));
       }
 
+      function updateSupervisionOneToOneDate(seriesId, value) {
+        const nextDate = isValidDateKey(value) ? value : '';
+        setData((previous) => {
+          const series = previous.supervisionSeries.find((item) => item.id === seriesId);
+          if (!series || series.supervisionType !== 'individual') return previous;
+          const targetIndex = oneToOneOccurrenceIndex(series.startDate, nextDate, series.specialEvery);
+          const today = dateKey(new Date());
+          const groups = new Map();
+          for (const event of previous.supervisionEvents) {
+            if (event.seriesId !== seriesId) continue;
+            const key = event.date.slice(0, 7);
+            if (!groups.has(key)) groups.set(key, []);
+            groups.get(key).push(event);
+          }
+          const targetIds = new Set();
+          for (const list of groups.values()) {
+            list.sort((a, b) => (a.date === b.date ? a.start.localeCompare(b.start) : a.date.localeCompare(b.date)));
+            targetIds.add(list[Math.min(targetIndex, list.length - 1)].id);
+          }
+          const events = previous.supervisionEvents.map((event) => {
+            if (event.seriesId !== seriesId || event.date < today) return event;
+            if (targetIds.has(event.id)) {
+              if (event.oneToOne && event.minutes === series.shortMinutes && event.start === (series.oneToOneStart || event.start)) return event;
+              return {
+                ...event,
+                oneToOne: true,
+                coveredDate: event.date,
+                minutes: series.shortMinutes,
+                start: series.oneToOneStart || event.start,
+                scheduledMinutes: series.shortMinutes,
+              };
+            }
+            if (event.oneToOne) {
+              return {
+                ...event,
+                oneToOne: false,
+                coveredDate: undefined,
+                minutes: series.baseMinutes,
+                start: series.startTime,
+                scheduledMinutes: series.baseMinutes,
+              };
+            }
+            return event;
+          });
+          return {
+            ...previous,
+            supervisionEvents: events,
+            supervisionSeries: previous.supervisionSeries.map((item) =>
+              item.id === seriesId ? { ...item, oneToOneDate: nextDate } : item,
+            ),
+          };
+        });
+      }
+
       function deleteSupervisionById(id) {
         setData((previous) => {
           const events = previous.supervisionEvents.filter((item) => item.id !== id);
@@ -11834,7 +12225,7 @@ window.__ModuleLoader__.load({
 
       function exportSyncDiagnostics() {
         const payload = {
-          pluginVersion: '3.0.3',
+          pluginVersion: '3.0.8',
           protocolVersion: 3,
           platform: navigator.userAgent,
           deviceId: syncInfo.deviceId || '',
@@ -12148,6 +12539,7 @@ window.__ModuleLoader__.load({
         onDeleteSupervision: deleteSupervisionById,
         onDeleteAllSupervisions: deleteAllSupervisions,
         onDeleteRecords: deleteRecordsByIds,
+        onUpdateSupervisionOneToOneDate: updateSupervisionOneToOneDate,
         v3Available,
         syncV3Status,
         syncV3Counts,

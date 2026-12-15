@@ -66,7 +66,7 @@ node scripts/browser-replicas.mjs /tmp/map-calendar-browser-replicas.html
 
 安装包仍是 `main.js`、`manifest.json`、`styles.css`。构建和 Git 推送均不会创建 Release。
 
-当前版本为 `3.0.3`，兼容性映射位于 `versions.json`。验证范围与尚未执行的真实设备检查见 [验证记录](TESTING.md)。当前没有自动清理日志或压缩历史；新增这些功能前必须设计离线设备确认与依赖保留机制。
+当前版本为 `3.0.8`，兼容性映射位于 `versions.json`。验证范围与尚未执行的真实设备检查见 [验证记录](TESTING.md)。当前没有自动清理日志或压缩历史；新增这些功能前必须设计离线设备确认与依赖保留机制。
 
 安装包及校验文件可通过以下命令生成，输出目录必须明确指定：
 
